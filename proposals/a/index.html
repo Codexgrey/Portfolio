@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposal A: plain text</title>
+<meta name="claude:search" content="Portfolio redesign proposal A for a DevOps and software engineer: a single plain-text column with lowercase mono headings, projects as spaced rows, a blog with a markdown write page, and light and dark themes. Resembles a well-kept README or a minimalist developer homepage.">
+<meta name="description" content="Collins Ovuakporaye, DevOps and software engineer in Nicosia. CI/CD pipelines, containers, cloud automation, and notes from the projects.">
+<meta name="theme-color" content="#f7f9f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0f0e'/%3E%3Cpath d='M8 10l6 6-6 6M16 22h8' stroke='%2359b256' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<script>try{var t=JSON.parse(localStorage.getItem('pf-theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f9f8,#0c0f0e);--surface:light-dark(#eef2f0,#141917);--field-bg:light-dark(#ffffff,#141917);
+  --ink:light-dark(#101413,#e6ebe8);--muted:light-dark(#4b5551,#98a39e);--line:light-dark(#d5dcd8,#29312e);
+  --field:light-dark(#757f7b,#66706c);--accent:#59b256;--accent-hover:#4fa04c;--on-accent:#0b0d0c;
+  --accent-text:light-dark(#2a7430,#6fc36c);--add:light-dark(#dff0de,#1c311d);--danger:light-dark(#a1251b,#ff8a80);
+  --display:"Red Hat Display","Red Hat Text",system-ui,sans-serif;--text:"Red Hat Text",system-ui,sans-serif;--mono:"Red Hat Mono",ui-monospace,monospace;
+  --step--1:.9375rem;--step-0:1.0625rem;--step-1:1.25rem;--step-2:clamp(1.375rem,1.2rem + .8vw,1.625rem);--step-3:clamp(2rem,1.55rem + 2vw,2.75rem);
+  --col:40rem;--gutter:20px;--r:6px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--step-0)/1.6 var(--text);overflow-x:clip;font-kerning:normal}
+::selection{background:var(--accent);color:var(--on-accent)}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--field);text-underline-offset:.22em}
+a:hover{text-decoration-color:var(--accent-text);text-decoration-thickness:2px}
+a.ext::after{content:"\2197" / "";font-family:var(--mono);font-size:.85em;margin-left:.15em}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:3px}
+main:focus{outline:none}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r);z-index:9;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{max-width:calc(var(--col) + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+
+/* header */
+header.site{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:24px;padding-bottom:24px}
+.brand{font:500 var(--step-0)/1 var(--mono);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+.brand .tilde{color:var(--muted)}
+header nav{display:flex;align-items:center}
+header nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;white-space:nowrap}
+header nav a:hover{text-decoration:underline;text-decoration-color:var(--accent-text)}
+header nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--ink);text-underline-offset:.35em}
+.theme{display:inline-grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;background:none;color:var(--ink);border-radius:50%;cursor:pointer}
+.theme:hover{background:var(--surface)}
+.theme svg{width:20px;height:20px}
+@media (max-width:400px){header nav a{padding:0 7px}.brand .tilde{display:none}}
+
+/* type */
+h1{font:600 var(--step-3)/1.08 var(--display);letter-spacing:-.02em;margin:40px 0 16px;text-wrap:balance}
+h2{font:500 var(--step-0)/1.3 var(--mono);margin:64px 0 16px;text-transform:lowercase}
+p{margin:0 0 16px;text-wrap:pretty}
+.lede{font-size:var(--step-1);line-height:1.5}
+.muted,.when,.stack,.meta{color:var(--muted)}
+.when{font:400 var(--step--1)/1.6 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stack{font:400 var(--step--1)/1.6 var(--mono);margin:0}
+.meta{font-size:var(--step--1)}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 16px}
+.links a{display:inline-flex;align-items:center;min-height:44px}
+mark{background:var(--add);color:var(--ink);padding:.08em .14em .08em .12em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark::before{content:"+" / "";font:500 .9em var(--mono);color:var(--accent-text);margin-right:.18em}
+
+/* lists */
+ul.rows,ul.plain{list-style:none;margin:0;padding:0}
+.rows li{margin:0 0 24px}
+.row-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:16px}
+.row-head a{font-weight:500;text-decoration:none;display:inline-block;padding:12px 0 5px;margin-top:-12px}
+.row-head a:hover{text-decoration:underline;text-decoration-color:var(--accent-text)}
+.rows p{margin:0 0 4px}
+ul.plain li{margin:0 0 12px}
+.go{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.more{display:inline-flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:var(--step--1)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font:400 var(--step--1)/1.4 var(--mono);color:var(--muted);margin-top:24px}
+.crumbs a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--ink)}
+.crumbs + h1{margin-top:8px}
+.pipe{list-style:none;margin:0 0 16px;padding:0;counter-reset:none}
+.pipe li{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:12px;padding:6px 0;font:400 var(--step--1)/1.5 var(--mono)}
+.pipe .stage{color:var(--muted)}
+.pipe code{overflow-wrap:anywhere}
+dl.grid{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:8px 16px;margin:0}
+dl.grid dt{font:400 var(--step--1)/1.6 var(--mono);color:var(--muted);padding-top:.1em}
+dl.grid dd{margin:0}
+.exp li{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:4px 16px;margin:0 0 24px}
+.exp p{margin:0}
+@media (max-width:520px){.exp li,dl.grid{grid-template-columns:minmax(0,1fr)}dl.grid dd{margin-bottom:8px}.pipe li{grid-template-columns:3.6rem minmax(0,1fr)}}
+
+/* prose */
+.prose h2{font:600 var(--step-2)/1.2 var(--display);text-transform:none;letter-spacing:-.01em;margin:48px 0 12px}
+.prose h3{font:600 var(--step-1)/1.3 var(--display);margin:32px 0 8px}
+.prose ul,.prose ol{padding-left:1.25em;margin:0 0 16px}
+.prose li{margin:0 0 6px}
+.prose code,.pipe code,.shell code{font-family:var(--mono);font-size:.9em}
+.prose :not(pre)>code{background:var(--surface);padding:.1em .3em;border-radius:4px}
+.prose blockquote{margin:32px 0;padding:0 0 0 1.1em;position:relative;font:400 var(--step-1)/1.5 var(--display)}
+.prose blockquote::before{content:"\201C" / "";position:absolute;left:-.05em;top:-.12em;font:600 2em/1 var(--display);color:var(--muted)}
+.prose blockquote p{margin:0}
+figure.code{margin:24px 0;background:var(--surface);border-radius:var(--r)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 16px;font:400 .875rem/1 var(--mono);color:var(--muted)}
+figure.code pre{margin:0;padding:4px 16px 16px;overflow-x:auto;font:400 .875rem/1.6 var(--mono)}
+figure.code pre code{font-size:inherit}
+.copy{min-height:44px;padding:0 12px;border:0;background:none;color:var(--muted);font:500 .875rem var(--mono);cursor:pointer;border-radius:var(--r)}
+.copy:hover{color:var(--ink);background:var(--bg)}
+.shell{background:var(--surface);border-radius:var(--r);padding:16px;overflow-x:auto;font:400 var(--step--1)/1.6 var(--mono);margin:0 0 24px}
+
+/* forms */
+.form{margin:24px 0}
+.field{margin:0 0 20px}
+.field label{display:block;font-weight:500;margin:0 0 6px}
+.hint{font-size:var(--step--1);color:var(--muted);margin:-2px 0 8px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field-bg);border:1px solid var(--field);border-radius:var(--r);padding:10px 12px;min-height:44px}
+textarea{font:400 .9375rem/1.6 var(--mono);resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-text);outline-offset:1px}
+[aria-invalid=true]{border-color:var(--danger)}
+.err{color:var(--danger);font-size:var(--step--1);margin:6px 0 0}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 16px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--field);border-radius:var(--r);background:transparent;color:var(--ink);font:500 var(--step-0)/1 var(--text);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--surface)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.7;cursor:progress}
+.btn.small{min-height:44px;padding:0 12px;font-size:var(--step--1)}
+.status:not(:empty){margin-top:16px;padding:12px 16px;background:var(--surface);border-radius:var(--r)}
+.flash{padding:12px 16px;background:var(--add);border-radius:var(--r);margin:16px 0 0}
+.preview{margin:8px 0 24px;padding:16px 20px;background:var(--surface);border-radius:var(--r)}
+.empty{color:var(--muted)}
+.local{list-style:none;padding:0;margin:0}
+.local li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 8px}
+.note{font-size:var(--step--1);color:var(--muted)}
+
+footer.site{margin-top:96px;padding-bottom:48px;font-size:var(--step--1);color:var(--muted)}
+footer.site p{margin:0 0 8px}
+footer.site a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px;color:var(--ink)}
+
+@media (prefers-reduced-motion:no-preference){
+  main.enter{animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+  a,.btn,.theme,.copy{transition:background-color .15s ease,text-decoration-color .15s ease,color .15s ease}
+}
+@media (min-width:1024px){:root{--step-0:1.125rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#home" data-skip>Skip to content</a>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="#home" data-nav="home" aria-label="Collins Ovuakporaye, home"><span class="tilde">~/</span>collins</a>
+    <nav aria-label="Main">
+      <a href="#projects" data-nav="projects">projects</a>
+      <a href="#blog" data-nav="blog">blog</a>
+      <a href="#about" data-nav="about">about</a>
+      <button type="button" class="theme" data-theme-toggle data-icon aria-label="Switch theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="site">
+    <p>Collins Ovuakporaye, Nicosia, Cyprus.</p>
+    <p><a href="https://github.com/Codexgrey" rel="noopener" class="ext">GitHub</a><a href="https://www.linkedin.com/in/collinsovuakporaye" rel="noopener" class="ext">LinkedIn</a><a href="https://drive.google.com/file/d/1oaoSQLmDuW5tgRCis7C7Q_VjhqHZPgns/view?usp=drive_link" rel="noopener" class="ext">Résumé</a></p>
+    <p>Proposal A of three, plain text. <a href="../index.html">Compare the proposals</a></p>
+  </footer>
+</div>
+<script src="../shared/content.js"></script>
+<script src="../shared/engine.js"></script>
+<script>
+{
+  const S = Site, C = S.C, e = S.esc;
+  const ext = (href, txt) => `<a href="${e(href)}" rel="noopener" class="ext">${txt}</a>`;
+  const projRow = p => `<li><div class="row-head"><a href="#project-${p.slug}">${e(p.title)}</a><span class="when">${p.year}</span></div><p>${e(p.summary)}</p><p class="stack">${p.stack.map(e).join(', ')}</p></li>`;
+  const postRow = p => `<li><div class="row-head"><a href="#post-${p.slug}">${e(p.title)}</a><time class="when" datetime="${e(p.date)}">${S.fmtDate(p.date)}</time></div>${p.summary ? `<p class="muted">${e(p.summary)}</p>` : ''}</li>`;
+  const crumbs = (href, label, cur) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#${href}">${label}</a><span aria-hidden="true">/</span><span aria-current="page">${e(cur)}</span></nav>`;
+  const links = () => `<p class="links">${ext(C.links.github, 'GitHub')}${ext(C.links.linkedin, 'LinkedIn')}${ext(C.links.resume, 'Résumé')}</p>`;
+
+  const R = {
+    home() {
+      const work = S.projectsOf('ops').concat(S.projectsOf('dev')).slice(0, 5);
+      return { title: '', html: `
+        <h1>Collins Ovuakporaye</h1>
+        <p class="lede">DevOps and software engineer in Nicosia, Cyprus. I build CI/CD pipelines, containerise services and automate cloud work on AWS and Azure, and I write the applications those pipelines ship.</p>
+        <p>I like releases to be <mark>boring: linted, tested and built the same way every time</mark>.</p>
+        ${links()}
+        <h2>now</h2>
+        <ul class="plain">${C.now.map(n => `<li>${e(n)}</li>`).join('')}</ul>
+        <h2>projects</h2>
+        <ul class="rows">${work.map(projRow).join('')}</ul>
+        <a class="more" href="#projects">All ${C.projects.length} projects</a>
+        <h2>writing</h2>
+        <ul class="rows">${S.posts().slice(0, 3).map(postRow).join('')}</ul>
+        <a class="more" href="#blog">All posts</a>
+        <h2>contact</h2>
+        <p>I’m open to remote DevOps and software engineering roles. <a href="#about">Send me a message</a> or write to me on ${ext(C.links.linkedin, 'LinkedIn')}.</p>` };
+    },
+    projects() {
+      return { title: 'Projects', html: `
+        <h1>Projects</h1>
+        <p class="lede">Pipelines and automation first, then the applications they ship. Each one links to its source.</p>
+        <h2>operations</h2><ul class="rows">${S.projectsOf('ops').map(projRow).join('')}</ul>
+        <h2>applications</h2><ul class="rows">${S.projectsOf('dev').map(projRow).join('')}</ul>
+        <h2>earlier</h2><ul class="rows">${C.earlier.map(x => `<li><div class="row-head">${ext(x.href, e(x.title))}<span class="when">${x.year}</span></div><p class="muted">${e(x.note)}</p></li>`).join('')}</ul>` };
+    },
+    project(p) {
+      const i = C.projects.indexOf(p), next = C.projects[(i + 1) % C.projects.length], notes = S.postsFor(p.slug);
+      return { title: p.title, html: `
+        ${crumbs('projects', 'projects', p.slug)}
+        <h1>${e(p.title)}</h1>
+        <p class="lede">${e(p.summary)}</p>
+        <p class="meta">${p.year}. ${e(p.role)}</p>
+        <p class="links">${ext(p.repo, 'Source on GitHub')}${p.live ? ext(p.live, 'Live site') : ''}</p>
+        <h2>problem</h2><p>${e(p.problem)}</p>
+        <h2>what I did</h2><p>${e(p.work)}</p>
+        ${p.pipeline ? `<h2>pipeline</h2><ol class="pipe">${p.pipeline.map(s => `<li><span class="stage">${e(s[0])}</span><code>${e(s[1])}</code></li>`).join('')}</ol>` : ''}
+        <h2>outcome</h2><p>${e(p.outcome)}</p>
+        <h2>stack</h2><p class="stack">${p.stack.map(e).join(', ')}</p>
+        ${notes.length ? `<h2>notes on this project</h2><ul class="rows">${notes.map(postRow).join('')}</ul>` : ''}
+        <h2>next</h2><p><a class="go" href="#project-${next.slug}">${e(next.title)}</a></p>` };
+    },
+    blog() {
+      const all = S.posts(), years = [...new Set(all.map(p => p.date.slice(0, 4)))];
+      return { title: 'Blog', html: `
+        <h1>Blog</h1>
+        <p class="lede">Notes from the projects I’m building: what I set up, what broke and what I changed.</p>
+        <p class="note">The three posts marked sample were written from the project repositories for this proposal.</p>
+        ${years.map(y => `<h2>${y}</h2><ul class="rows">${all.filter(p => p.date.startsWith(y)).map(postRow).join('')}</ul>`).join('')}
+        <p><a class="btn" href="#write">Write a post</a></p>` };
+    },
+    post(p) {
+      const proj = p.project && S.project(p.project);
+      return { title: p.title, html: `
+        ${crumbs('blog', 'blog', p.slug)}
+        ${S.takeFlash()}
+        <h1>${e(p.title)}</h1>
+        <p class="meta"><time datetime="${e(p.date)}">${S.fmtDate(p.date)}</time>, ${S.readMins(p)} min read${proj ? `, about <a href="#project-${proj.slug}">${e(proj.title)}</a>` : ''}${p.sample ? ', sample' : ''}</p>
+        <div class="prose">${S.md(p.body)}</div>
+        <h2>more</h2>
+        <p><a href="#blog">All posts</a>${proj ? `, or the <a href="#project-${proj.slug}">project page</a>` : ''}.</p>
+        ${p.local ? `<p><button type="button" class="btn small" data-delete="${p.slug}">Delete</button></p>` : ''}` };
+    },
+    about() {
+      return { title: 'About', html: `
+        <h1>About</h1>
+        <p class="lede">I’m Collins, a DevOps and software engineer based in Nicosia, Cyprus.</p>
+        <p>I studied Computer Engineering at Cyprus International University and have worked as a freelance developer since 2022: web applications for clients in media, research and education, and the Docker images, scripts and pipelines that keep them running.</p>
+        <p>Most of my time now goes into CI/CD: GitHub Actions and Tekton pipelines, container builds and the tests that gate them. I write up what I build on the <a href="#blog">blog</a>, including the parts that went wrong.</p>
+        ${links()}
+        <h2>experience</h2>
+        <ul class="plain exp">${C.experience.map(x => `<li><span class="when">${e(x.when)}</span><div><p><strong>${e(x.what)}</strong>, ${e(x.where)}</p><p class="muted">${e(x.note)}</p></div></li>`).join('')}</ul>
+        <h2>stack</h2>
+        <dl class="grid">${C.stack.map(s => `<dt>${e(s[0])}</dt><dd>${e(s[1])}</dd>`).join('')}</dl>
+        <h2>contact</h2>
+        <p>Open to remote DevOps and software engineering roles. I read everything and reply within a few days.</p>
+        ${S.contactForm()}` };
+    },
+    write() {
+      return { title: 'Write a post', html: `
+        ${crumbs('blog', 'blog', 'write')}
+        <h1>Write a post</h1>
+        <p>In this prototype, publishing keeps the post in this browser. On the built site this page asks once for a GitHub token that can only write to this repository, commits the post as a Markdown file, and the deploy workflow puts it live in about a minute.</p>
+        ${S.writeForm()}
+        <div class="preview prose" data-preview-out hidden></div>
+        <h2>saved in this browser</h2>
+        ${S.localList()}` };
+    },
+    notFound(_, r) {
+      const h = e(r.hash || '');
+      return { title: 'Not found', html: `
+        <h1>Nothing lives here</h1>
+        <pre class="shell"><code>$ cd ~/collins/${h}
+cd: no such file or directory: ${h}</code></pre>
+        <p>The link may be from the old site, or have a typo in it. These pages do exist:</p>
+        <ul class="plain"><li><a class="go" href="#home">home</a></li><li><a class="go" href="#projects">projects</a></li><li><a class="go" href="#blog">blog</a></li><li><a class="go" href="#about">about</a></li></ul>` };
+    }
+  };
+  S.start(R);
+}
+</script>
+</body>
+</html>

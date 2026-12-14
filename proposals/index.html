@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio redesign proposals</title>
+<meta name="claude:search" content="Three working prototypes for redesigning a DevOps and software engineer's portfolio: a plain-text column, an operator console with a side rail and changelog, and a big-type poster with an interactive CI/CD pipeline. Each has a blog with a write page and light and dark themes. Includes screenshots, contrast ratios, what was removed and a link to an inspiration audit.">
+<meta name="theme-color" content="#f6f8f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0f0e'/%3E%3Cpath d='M8 10l6 6-6 6M16 22h8' stroke='%2359b256' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f8f7,#0c0f0e);--surface:light-dark(#ffffff,#141917);--ink:light-dark(#0f1312,#e6ebe8);--muted:light-dark(#4b5551,#9aa5a0);
+  --line:light-dark(#d5dcd8,#2a322f);--accent:#59b256;--on-accent:#0b0d0c;--accent-text:light-dark(#2a7430,#6fc36c);
+  --sans:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+::selection{background:var(--accent);color:var(--on-accent)}
+a{color:inherit;text-decoration-color:var(--accent-text);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:64px 0 32px}
+h1{font-size:clamp(2.1rem,1.4rem + 3vw,3.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 20px;max-width:18ch;text-wrap:balance}
+h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.125rem);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:1.125rem;margin:32px 0 8px}
+p{margin:0 0 14px;max-width:66ch;text-wrap:pretty}
+.lede{font-size:1.25rem;line-height:1.5;max-width:58ch}
+.muted{color:var(--muted)}
+.quality{font-size:1.125rem;font-style:italic;max-width:56ch}
+section.p{background:var(--surface);padding:40px 0;margin:0 0 24px}
+.p .in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 48px;align-items:start}
+.p figure{margin:0}
+.p img{display:block;width:100%;height:auto;aspect-ratio:1570/750;border-radius:6px;background:var(--bg)}
+.p ul{margin:0 0 16px;padding-left:1.2em}.p li{margin:6px 0}
+.open{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;margin-top:8px}
+.open:hover{background:#4fa04c}
+.open:active{transform:translateY(1px)}
+@media (max-width:900px){.p .in{grid-template-columns:minmax(0,1fr)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px}
+.scroll{overflow-x:auto;background:var(--surface);margin:12px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;outline:1px solid var(--line)}
+code{font-family:var(--mono);font-size:.92em}
+.more{padding:24px 0 80px}
+.more a{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.open{transition:background-color .15s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Three redesigns of your portfolio</h1>
+  <p class="lede">Each one is a working prototype: every page, both themes, the blog and a write page you can try. All three open on DevOps and software engineering, with your photo, the portrait, the thumbnails and the Design section gone. Pick one and I’ll build it into the React app.</p>
+</header>
+</div>
+
+<section class="p" aria-labelledby="pa"><div class="wrap in">
+  <figure><img src="img/a.jpg" width="1570" height="750" alt="Proposal A: a single text column on a pale grey page at desktop, and the same page in dark on a phone"></figure>
+  <div>
+    <h2 id="pa">A, plain text</h2>
+    <p class="quality">Reads like a well-kept README: in five seconds a hiring manager knows what you do, and a post reads without distraction on any screen.</p>
+    <ul>
+      <li>The closest to jamin.sh: one 640px column, a lowercase nav, projects as spaced rows with the stack in plain words.</li>
+      <li>Type: Red Hat Display, Text and Mono. Drawn for the company behind Ansible and OpenShift, so the letters come from the same world as the tools, and the family has its own mono for code.</li>
+      <li>Highlight: a git-diff addition, a green tint with a small plus.</li>
+      <li>Trade-off: the plainest first impression of the three.</li>
+    </ul>
+    <a class="open" href="a/index.html">Open proposal A</a>
+  </div>
+</div></section>
+
+<section class="p" aria-labelledby="pb"><div class="wrap in">
+  <figure><img src="img/b.jpg" width="1570" height="750" alt="Proposal B: a grey side rail with name, status and navigation beside a changelog at desktop, and a tab bar version in dark on a phone"></figure>
+  <div>
+    <h2 id="pb">B, operator console</h2>
+    <p class="quality">Reads like a well-run status page: what’s running, what shipped and when, in one pass.</p>
+    <ul>
+      <li>A fixed rail with your name, availability, Nicosia local time and the nav. On phones it becomes a tab bar.</li>
+      <li>The home page is a changelog of projects, posts and roles in git log order. Projects are a table you can filter.</li>
+      <li>Type: IBM Plex Sans and Mono, an engineering company’s face with figures that line up in the dates and tables.</li>
+      <li>Highlight: a vim search match, solid green with near-black text. The write page shows a live preview beside the editor.</li>
+      <li>Trade-off: the densest of the three, with the least room for personality.</li>
+    </ul>
+    <a class="open" href="b/index.html">Open proposal B</a>
+  </div>
+</div></section>
+
+<section class="p" aria-labelledby="pc"><div class="wrap in">
+  <figure><img src="img/c.jpg" width="1570" height="750" alt="Proposal C: the name in very large wide letters on a deep green-black band above a five-stage pipeline diagram, at desktop and in dark on a phone"></figure>
+  <div>
+    <h2 id="pc">C, big type</h2>
+    <p class="quality">Opens like a poster for an engineer: your name and the pipeline you built fill the first screen.</p>
+    <ul>
+      <li>The picture is the real pipeline from ci-cd-final-project: push, lint, test, build, serve. Each stage shows the command it runs.</li>
+      <li>Flat full-width bands for work, writing and contact. The project index uses two sizes, so the pipeline work leads.</li>
+      <li>Type: Hubot Sans set wide for the name and headings, GitHub’s own technical face, where your pipelines run. Atkinson Hyperlegible Next and Mono for reading, designed by the Braille Institute to stay clear at any size.</li>
+      <li>Highlight: a switch to mono with a green underline.</li>
+      <li>Trade-off: the heaviest first screen on a phone.</li>
+    </ul>
+    <a class="open" href="c/index.html">Open proposal C</a>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <h2 style="margin-top:56px">In all three</h2>
+  <div class="cols">
+    <div>
+      <h3>Removed</h3>
+      <ul>
+        <li>Your photo and the yellow and black portrait.</li>
+        <li>Project thumbnails, the Design section and the Dribbble data.</li>
+        <li>Poppins, the gold toggle colour and the title that rotated forever.</li>
+      </ul>
+      <h3>The blog</h3>
+      <p>Posts are Markdown files in the repository, each linked to a project, and every project page lists its notes. On the built site the write page asks once for a fine-grained GitHub token limited to this repository, commits <code>content/posts/&lt;slug&gt;.md</code>, and a GitHub Actions workflow builds and deploys. That replaces the manual <code>yarn deploy</code>. In these prototypes, Publish keeps the post in your browser so you can try it.</p>
+    </div>
+    <div>
+      <h3>The green</h3>
+      <p>#59b256 stays as the one accent. On white it measures only 2.65:1, so in light mode it is a fill with near-black text on it (7.4:1), and where it has to be text it darkens to #2a7430. In dark mode #6fc36c carries text at 8.9:1 or better.</p>
+      <h3>Themes and checks</h3>
+      <p>The system setting decides the first visit; the switch overrides it and is remembered. Each prototype was checked on nine pages at 1440×900, 1024×1366, 480×812, 390×844 and 375×812 in light and dark: no sideways scroll, every tap target at least 44px, every text pair at WCAG AA or better, no script errors.</p>
+      <p class="muted">Fonts load from Google Fonts here; the built site self-hosts them and preloads the display face.</p>
+    </div>
+  </div>
+
+  <h3>Contrast, calculated</h3>
+  <div class="scroll" tabindex="0" role="region" aria-label="Contrast ratios per proposal">
+  <table>
+    <thead><tr><th scope="col">Proposal</th><th scope="col">Theme</th><th scope="col">Background</th><th scope="col">Text</th><th scope="col">Muted text</th><th scope="col">Green text</th><th scope="col">Field borders</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>Light</td><td><span class="sw" style="background:#f7f9f8"></span>#f7f9f8</td><td>#101413, 17.6:1</td><td>#4b5551, 7.3:1</td><td>#2a7430, 5.5:1</td><td>#757f7b, 3.9:1</td></tr>
+      <tr><th scope="row">A</th><td>Dark</td><td><span class="sw" style="background:#0c0f0e"></span>#0c0f0e</td><td>#e6ebe8, 16.0:1</td><td>#98a39e, 7.4:1</td><td>#6fc36c, 8.9:1</td><td>#66706c, 3.8:1</td></tr>
+      <tr><th scope="row">B</th><td>Light</td><td><span class="sw" style="background:#ffffff"></span>#ffffff</td><td>#0f1312, 18.7:1</td><td>#4d5753, 7.5:1</td><td>#2a7430, 5.8:1</td><td>#757f7b, 4.1:1</td></tr>
+      <tr><th scope="row">B</th><td>Dark</td><td><span class="sw" style="background:#0b0d0c"></span>#0b0d0c</td><td>#e4e9e6, 15.9:1</td><td>#9aa5a0, 7.7:1</td><td>#6fc36c, 9.0:1</td><td>#66706c, 3.8:1</td></tr>
+      <tr><th scope="row">C</th><td>Light</td><td><span class="sw" style="background:#eef2f0"></span>#eef2f0</td><td>#0d1110, 16.8:1</td><td>#4a5550, 6.9:1</td><td>#2a7430, 5.1:1</td><td>#757f7b, 3.7:1</td></tr>
+      <tr><th scope="row">C</th><td>Dark</td><td><span class="sw" style="background:#0b0e0d"></span>#0b0e0d</td><td>#e5ebe8, 16.1:1</td><td>#9ba6a1, 7.7:1</td><td>#6fc36c, 9.0:1</td><td>#66706c, 3.8:1</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">C’s green-black band (#0f1a14 light, #13221a dark) carries #e9f0ec text at 15.4:1 and 14.3:1, and #a3b3aa at 8.1:1 and 7.5:1. Near-black on the green buttons is 7.4:1.</p>
+
+  <h3>Words to confirm before I build</h3>
+  <ul>
+    <li>The three “now” lines, and “2022 to 2026, High Honours”.</li>
+    <li>The bio on the about page, and A’s line “I like releases to be boring”.</li>
+    <li>Calling the CI/CD and TDD repositories final projects for IBM courses.</li>
+    <li>The three sample posts, written from your repositories. Keep, edit or drop them.</li>
+  </ul>
+
+  <p class="more">How the inspiration sites behave at each screen size, with screenshots and numbers: <a href="audit/index.html">read the inspiration audit</a>.</p>
+</div>
+</body>
+</html>
