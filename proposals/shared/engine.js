@@ -104,10 +104,13 @@
 
   /* ---------- Routing ---------- */
   var PAGES = ['home', 'projects', 'blog', 'about', 'write'];
+  /* Names that open a page at one of its sections: #contact is the about page at "Get in touch". */
+  var ANCHORS = { contact: 'about' };
   function parse() {
     var h = location.hash.slice(1), m;
     try { h = decodeURIComponent(h); } catch (e) { /* keep raw */ }
     if (!h || h === 'home') return { name: 'home', hash: h };
+    if (ANCHORS[h]) return { name: ANCHORS[h], hash: h, anchor: h };
     if (PAGES.indexOf(h) > -1) return { name: h, hash: h };
     if ((m = h.match(/^project-([a-z0-9-]+)$/)) && project(m[1])) return { name: 'project', p: project(m[1]), hash: h };
     if ((m = h.match(/^post-([a-z0-9-]+)$/)) && post(m[1])) return { name: 'post', p: post(m[1]), hash: h };
@@ -126,10 +129,17 @@
       if (a.getAttribute('data-nav') === cur) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    if (!first) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+    var target = r.anchor && document.getElementById(r.anchor);
+    if (!target && !first) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
     main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
     bindWrite(main); bindContact(main); bindDeletes(main);
     if (R.after) R.after(r, main);
+    if (target) {
+      var go = function () { target.scrollIntoView({ block: 'start' }); };
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true }); go();
+      if (first && document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    }
   }
 
   /* ---------- Theme ---------- */
@@ -299,14 +309,38 @@
   }
   function clock(el) {
     if (!el) return;
-    var f;
+    var f, id;
     try { f = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: C.tz }); }
     catch (e) { el.textContent = ''; return; }
-    function tick() { el.textContent = f.format(new Date()); el.setAttribute('datetime', el.textContent); }
-    tick(); setInterval(tick, 30000);
+    function tick() {
+      if (!el.isConnected) { clearInterval(id); return; }
+      el.textContent = f.format(new Date()); el.setAttribute('datetime', el.textContent);
+    }
+    tick(); id = setInterval(tick, 15000);
+  }
+  /* Minutes the site owner's time zone is ahead of UTC, or null if the browser cannot tell. */
+  function tzOffset(d) {
+    try {
+      var o = {}, t = Math.floor(d.getTime() / 60000) * 60000;
+      new Intl.DateTimeFormat('en-US', { timeZone: C.tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        .formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; });
+      return Math.round((Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour % 24, +o.minute) - t) / 60000);
+    } catch (e) { return null; }
+  }
+  /* "UTC+2" and "2 hours ahead of you", worked out for the visitor's own clock. */
+  function tzNote() {
+    var d = new Date(), mine = tzOffset(d);
+    if (mine == null) return { utc: '', diff: '' };
+    var hm = function (m) { var h = Math.floor(m / 60), r = m % 60; return h + (r ? ':' + pad(r) : ''); };
+    var utc = 'UTC' + (mine < 0 ? '\u2212' : '+') + hm(Math.abs(mine));
+    var diff = mine + d.getTimezoneOffset(), a = Math.abs(diff), h = Math.floor(a / 60), m = a % 60;
+    var span = (h ? h + (h === 1 ? ' hour' : ' hours') : '') + (h && m ? ' ' : '') + (m ? m + ' minutes' : '');
+    return { utc: utc, diff: diff === 0 ? 'the same time as you' : span + (diff > 0 ? ' ahead of you' : ' behind you') };
   }
   function bindGlobal() {
     document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]:not([data-skip])');
+      if (a && a.getAttribute('href') === location.hash && ANCHORS[location.hash.slice(1)]) { e.preventDefault(); render(false); return; }
       var t = e.target.closest && e.target.closest('[data-theme-toggle],[data-copy],[data-skip]');
       if (!t) return;
       if (t.hasAttribute('data-theme-toggle')) toggleTheme();
@@ -329,7 +363,7 @@
   window.Site = {
     C: C, esc: esc, md: md, inline: inline, headings: headings, fmtDate: fmtDate, fmtShort: fmtShort, readMins: readMins,
     posts: posts, post: post, project: project, postsFor: postsFor, projectsOf: projectsOf, today: today,
-    writeForm: writeForm, contactForm: contactForm, takeFlash: takeFlash, localList: localList, clock: clock,
+    writeForm: writeForm, contactForm: contactForm, takeFlash: takeFlash, localList: localList, clock: clock, tzNote: tzNote,
     start: function (renderers) {
       R = renderers; bindGlobal(); render(true); syncToggle();
     }
