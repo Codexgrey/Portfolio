@@ -1,16 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import App from './App';
-
-// import context API
-import { ThemeProvider } from "./context";
+import './styles.css';
 
 ReactDOM.render(
   <React.StrictMode>
-    {/* wrapping App.js with ThemeProvider, for full toggle effect */}
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
+    <App />
   </React.StrictMode>,
-  document.getElementById('root')
+  document.getElementById('root'),
 );
