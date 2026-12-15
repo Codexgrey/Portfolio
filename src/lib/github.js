@@ -12,7 +12,7 @@ const KEY_TOKEN = 'pf-gh-token';
 /* GitHub Pages can't send a header that stops other sites from showing this one in a frame, so
    the owner's controls refuse to appear inside one: nobody can lay a decoy over them to steer a
    click onto Publish or Delete. */
-export const framed = () => { try { return window.self !== window.top; } catch (e) { return true; } };
+export const framed = () => { try { return window.self !== window.top; } catch { return true; } };
 
 export const getToken = () => store.get(KEY_TOKEN) || '';
 export const isOwner = () => !framed() && Boolean(getToken());
@@ -34,12 +34,12 @@ async function gh(token, path, opts = {}) {
         ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
       },
     });
-  } catch (e) {
+  } catch {
     throw new GitHubError('GitHub could not be reached. Check your connection and try again.', 0);
   }
   if (!r.ok) {
     let detail = '';
-    try { detail = (await r.json()).message || ''; } catch (e) { /* no body */ }
+    try { detail = (await r.json()).message || ''; } catch { /* no body */ }
     throw new GitHubError(detail || 'GitHub answered ' + r.status + '.', r.status);
   }
   return r.status === 204 ? null : r.json();

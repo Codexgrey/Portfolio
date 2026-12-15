@@ -196,7 +196,7 @@ function Editor({ onLock }) {
         </form>
         {preview && (
           <div className="preview">
-            {v.body.trim() ? <div className="prose" dangerouslySetInnerHTML={{ __html: md(v.body, { local: draftImages(), base: process.env.PUBLIC_URL || '' }) }} />
+            {v.body.trim() ? <div className="prose" dangerouslySetInnerHTML={{ __html: md(v.body, { local: draftImages(), base: import.meta.env.BASE_URL.replace(/\/$/, '') }) }} />
               : <p className="empty">The preview appears here once you start writing.</p>}
           </div>
         )}

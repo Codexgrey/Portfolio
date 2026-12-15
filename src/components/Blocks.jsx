@@ -75,7 +75,7 @@ export function Prose({ body, opts }) {
       const code = b.closest('figure').querySelector('code').textContent;
       const done = (msg) => { b.textContent = msg; setTimeout(() => { b.textContent = 'Copy'; }, 1800); };
       try { navigator.clipboard.writeText(code).then(() => done('Copied'), () => done('Copy blocked')); }
-      catch (err) { done('Copy blocked'); }
+      catch { done('Copy blocked'); }
     };
     el.addEventListener('click', onClick);
     return () => el.removeEventListener('click', onClick);

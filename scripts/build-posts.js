@@ -10,15 +10,16 @@
      summary: "One sentence for the post list."   (optional)
      ---
    Quoted values are read as JSON strings, so quotes and colons inside them are safe. */
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'content', 'posts');
 const OUT = path.join(ROOT, 'src', 'generated', 'posts.json');
 
 /* Reads one post. `file` is its file name, which gives the slug and names it in errors. */
-function parsePost(text, file) {
+export function parsePost(text, file) {
   const raw = String(text).replace(/\r\n/g, '\n');
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
   if (!m) throw new Error(`${file}: missing the --- header`);
@@ -47,5 +48,5 @@ function build() {
   console.log(`posts: ${posts.length} written to src/generated/posts.json`);
 }
 
-module.exports = { parsePost };
-if (require.main === module) build();
+/* Run as a script, it builds; imported (by the tests), it only lends parsePost. */
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) build();
