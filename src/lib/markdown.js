@@ -36,6 +36,24 @@ export function inline(s) {
   return out;
 }
 
+/* A short text from src/content/site.js, split into parts for a page to render as React
+   elements: { text } for plain text, { text, href, ext } for a link. Only https:// links to
+   other sites (ext) and #pages of this site become links; any other link keeps just its text. */
+export function linkParts(s) {
+  const text = String(s == null ? '' : s), parts = [], link = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let at = 0, m;
+  while ((m = link.exec(text))) {
+    if (m.index > at) parts.push({ text: text.slice(at, m.index) });
+    const [, label, to] = m;
+    if (/^https:\/\/[^\s"'<>]+$/i.test(to)) parts.push({ text: label, href: to, ext: true });
+    else if (/^#[a-z0-9][a-z0-9/-]*$/i.test(to)) parts.push({ text: label, href: to, ext: false });
+    else parts.push({ text: label });
+    at = link.lastIndex;
+  }
+  if (at < text.length) parts.push({ text: text.slice(at) });
+  return parts;
+}
+
 const BLOCK = /^(```|#{1,3}\s|>\s?|[-*]\s|\d+\.\s|!\[)/;
 export const IMG = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+=(\d+)x(\d+))?(?:\s+"([^"]*)")?\)\s*$/;
 

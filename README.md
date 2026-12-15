@@ -83,7 +83,7 @@ yarn start
 content/posts/        the posts, one Markdown file each
 public/posts/         their pictures, one folder per post
 public/fonts/         the three typefaces, self-hosted
-src/content/site.js   everything the site says that isn’t a post: projects, skills, experience
+src/content/site.js   everything the site says that isn’t a post: the Now list, projects, skills, experience
 src/pages/            the pages, the write page included
 src/lib/              routing, Markdown, publishing to GitHub, pictures
 scripts/              build-posts.js

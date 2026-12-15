@@ -8,7 +8,7 @@ import { useClock, tzNote } from '../lib/time';
 import { peekFlash, clearFlash, setFlash } from '../lib/flash';
 import { getToken, isOwner, commit, listDir, GitHubError } from '../lib/github';
 import { Crumbs, Ext } from '../components/Layout';
-import { Pipeline, ProjectItem, PostList, Cta, Prose, Skills } from '../components/Blocks';
+import { Pipeline, ProjectItem, PostList, Cta, Prose, Skills, Linked } from '../components/Blocks';
 import { ContactForm } from '../components/Forms';
 import { Stage } from '../components/Icons';
 
@@ -38,9 +38,7 @@ export function Home() {
         <h2 id="now-h">Now</h2>
         <dl className="kv">
           <div><dt>Local time</dt><dd><time className="time" dateTime={now}>{now}</time> in Nicosia{tz.utc && <>, <span className="tz">{tz.utc}, {tz.diff}</span></>}</dd></div>
-          <div><dt>Building</dt><dd>My capstone project, course 15 of the <Ext href={site.specialization.href}>{site.specialization.name}</Ext> specialization on Coursera. Each project gets a write-up on the <a href={href.writing}>blog</a>.</dd></div>
-          <div><dt>Looking for</dt><dd>DevOps and Software Engineering roles. <a className="nw" href={href.contact}>Get in touch</a></dd></div>
-          <div><dt>Studied</dt><dd>BSc. Computer Engineering, Cyprus International University, 2022 to 2026, High Honours</dd></div>
+          {site.now.map((n) => <div key={n.label}><dt>{n.label}</dt><dd><Linked text={n.text} /></dd></div>)}
         </dl>
       </div></section>
       <section className="band" aria-labelledby="work-h"><div className="in">

@@ -1,4 +1,5 @@
-/* Everything the site says about Collins, except the posts, which are Markdown files in content/posts. */
+/* Everything the site says about Collins, except the posts, which are Markdown files in content/posts.
+   In the "now" texts, a link is written [text](https://…) to another site or [text](#page) to a page here. */
 
 const site = {
   "name": "Collins Ovuakporaye",
@@ -16,6 +17,20 @@ const site = {
     "name": "IBM DevOps and Software Engineering",
     "href": "https://www.coursera.org/specializations/devops-and-software-engineering"
   },
+  "now": [
+    {
+      "label": "Building",
+      "text": "My capstone project, course 15 of the [IBM DevOps and Software Engineering](https://www.coursera.org/specializations/devops-and-software-engineering) specialization on Coursera. Each project gets a write-up on the [blog](#writing)."
+    },
+    {
+      "label": "Looking for",
+      "text": "DevOps and Software Engineering roles. [Get in touch](#contact)"
+    },
+    {
+      "label": "Studied",
+      "text": "BSc. Computer Engineering, Cyprus International University, 2022 to 2026, High Honours"
+    }
+  ],
   "skills": [
     [
       "pipelines & containers",

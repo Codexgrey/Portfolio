@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import site from '../content/site';
 import { href } from '../lib/router';
-import { md } from '../lib/markdown';
+import { md, linkParts } from '../lib/markdown';
 import { fmtDate } from '../lib/util';
 import { Stage } from './Icons';
 import { Ext } from './Layout';
+
+/* A short text from site.js with its [links](…): another site's opens as an external link,
+   one of this site's pages as a plain link. */
+export const Linked = ({ text }) => (
+  <>{linkParts(text).map((p, i) => (!p.href ? p.text
+    : p.ext ? <Ext key={i} href={p.href}>{p.text}</Ext> : <a key={i} href={p.href}>{p.text}</a>))}</>
+);
 
 /* The pipeline from a project: pick a stage to see the command it runs. */
 export function Pipeline({ project, intro }) {

@@ -1,4 +1,4 @@
-import { md, inline, resolveSrc, slugify } from './markdown';
+import { md, inline, resolveSrc, slugify, linkParts } from './markdown';
 
 describe('md', () => {
   test('escapes HTML, so a post cannot inject markup or script', () => {
@@ -67,6 +67,35 @@ describe('resolveSrc', () => {
     for (const bad of ['http://example.com/a.png', 'javascript:alert(1)', 'data:image/png;base64,AA', '../secret.png', 'posts/../x.png', 'posts/a/b.exe']) {
       expect(resolveSrc(bad, { base: '/P' })).toBeNull();
     }
+  });
+});
+
+describe('linkParts', () => {
+  test('plain text is one part', () => {
+    expect(linkParts('BSc. Computer Engineering, 2022 to 2026')).toEqual([{ text: 'BSc. Computer Engineering, 2022 to 2026' }]);
+    expect(linkParts('')).toEqual([]);
+  });
+
+  test('links to other sites and to pages here are split out, text around them kept', () => {
+    expect(linkParts('Course 15 of the [IBM specialization](https://www.coursera.org/x) on the [blog](#writing).')).toEqual([
+      { text: 'Course 15 of the ' },
+      { text: 'IBM specialization', href: 'https://www.coursera.org/x', ext: true },
+      { text: ' on the ' },
+      { text: 'blog', href: '#writing', ext: false },
+      { text: '.' },
+    ]);
+    expect(linkParts('[Get in touch](#contact)')).toEqual([{ text: 'Get in touch', href: '#contact', ext: false }]);
+    expect(linkParts('See [a project](#work/ci-cd-pipeline)')[1]).toEqual({ text: 'a project', href: '#work/ci-cd-pipeline', ext: false });
+  });
+
+  test('any other link keeps only its text', () => {
+    for (const bad of ['http://example.com', 'javascript:alert(1)', 'data:text/html,x', 'example.com', '#', '#"onmouseover', 'https://a.b/"x']) {
+      expect(linkParts(`a [b](${bad}) c`).map((p) => p.href)).toEqual([undefined, undefined, undefined]);
+    }
+  });
+
+  test('brackets that are not a link stay as text', () => {
+    expect(linkParts('[draft] (soon)').map((p) => p.text).join('')).toBe('[draft] (soon)');
   });
 });
 
