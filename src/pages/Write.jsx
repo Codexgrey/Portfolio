@@ -1,17 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import site from '../content/site';
 import { href } from '../lib/router';
 import { md, slugify } from '../lib/markdown';
 import { store, today } from '../lib/util';
 import { setFlash } from '../lib/flash';
 import { addPending, slugTaken } from '../lib/posts';
 import { draftImages, prepImage, saveImage, pruneImages } from '../lib/images';
-import { OWNER, REPO, framed, getToken, unlock, lock, commit, exists, postFiles, GitHubError } from '../lib/github';
+import { OWNER, REPO, framed, getToken, unlock, lock, commit, exists, postFiles, newestRepos, GitHubError } from '../lib/github';
+import { workProject, fromRepo, resolveProject } from '../lib/projects';
 import { Crumbs } from '../components/Layout';
 import { Field, describe, useChecks } from '../components/Forms';
 
 const KEY_DRAFT = 'pf-draft';
-const EMPTY = { title: '', project: '', date: '', summary: '', body: '' };
+const EMPTY = { title: '', project: '', projectName: '', date: '', summary: '', body: '' };
+
+/* A draft saved before the project list showed repositories holds a Work project's slug;
+   it comes back as that project's name, typed in. */
+function loadDraft() {
+  const d = { ...EMPTY, date: today(), ...(store.get(KEY_DRAFT) || {}) };
+  if (!d.project || d.project === 'other' || d.project.startsWith('repo:')) return d;
+  const w = workProject(d.project);
+  return { ...d, project: 'other', projectName: w ? w.title : d.project };
+}
 
 function Head({ lede }) {
   return (
@@ -83,7 +92,7 @@ function Pictures({ onInsert }) {
   };
   return (
     <>
-      <Field id="w-image" label="Add a picture" error={err.file} hint="PNG, JPEG or WebP. It is resized to 1600px wide at most and goes in where your cursor was in the post.">
+      <Field id="w-image" label="Add a picture" error={err.file} hint="PNG, JPEG or WebP, one at a time, as many as you like. Each is resized to 1600px wide at most and goes in where your cursor was in the post.">
         <input id="w-image" ref={file} type="file" accept="image/png,image/jpeg,image/webp" onChange={choose}
           aria-invalid={err.file ? true : undefined} aria-describedby={describe('w-image', true, err.file)} />
       </Field>
@@ -108,12 +117,24 @@ function Pictures({ onInsert }) {
 }
 
 function Editor({ onLock }) {
-  const [v, setV] = useState(() => ({ ...EMPTY, date: today(), ...(store.get(KEY_DRAFT) || {}) }));
+  const [v, setV] = useState(loadDraft);
+  const [repos, setRepos] = useState({ list: [], state: 'loading' });
   const [preview, setPreview] = useState(false);
   const [state, setState] = useState({ busy: false, msg: '' });
   const [discard, setDiscard] = useState(false);
   const body = useRef(null), sel = useRef(null), formRef = useRef(null);
   const c = useChecks(['title', 'date', 'body']);
+  const [nameErr, setNameErr] = useState('');
+
+  /* The project list: the owner's seven newest repositories, fetched once per visit. */
+  useEffect(() => {
+    let live = true;
+    newestRepos(getToken()).then(
+      (list) => { if (live) setRepos({ list, state: 'ready' }); },
+      () => { if (live) setRepos({ list: [], state: 'failed' }); },
+    );
+    return () => { live = false; };
+  }, []);
 
   /* The draft is kept in this browser as you type. */
   useEffect(() => {
@@ -127,6 +148,8 @@ function Editor({ onLock }) {
   }, [discard]);
 
   const edit = (n) => (e) => { setV({ ...v, [n]: e.target.value }); c.change(n, e.target.value); };
+  const named = (e) => { setV({ ...v, projectName: e.target.value }); if (nameErr && e.target.value.trim()) setNameErr(''); };
+  const NAME_ERR = 'Type the project’s name, or choose “Not about one project”.';
   const insert = (snippet) => {
     const el = body.current, at = sel.current || [el.value.length, el.value.length];
     const text = el.value.slice(0, at[0]) + '\n\n' + snippet + '\n\n' + el.value.slice(at[1]);
@@ -139,13 +162,18 @@ function Editor({ onLock }) {
     e.preventDefault();
     if (state.busy) return;
     const bad = c.all(v);
-    if (bad) { formRef.current.querySelector('#w-' + bad).focus(); return; }
+    const noName = v.project === 'other' && !v.projectName.trim();
+    if (noName) setNameErr(NAME_ERR);
+    /* The cursor goes to the first field that needs fixing, in the order they appear. */
+    const first = bad === 'title' ? bad : noName ? 'project-name' : bad;
+    if (first) { formRef.current.querySelector('#w-' + first).focus(); return; }
     setState({ busy: true, msg: '' });
     try {
       const token = getToken();
       let base = slugify(v.title), slug = base, n = 2;
       while (slugTaken(slug) || (await exists(token, `content/posts/${slug}.md`))) slug = base + '-' + n++;
-      const post = { slug, title: v.title.trim(), date: v.date, project: v.project, summary: v.summary.trim(), body: v.body };
+      const about = await resolveProject(v.project, v.projectName, repos.list, token);
+      const post = { slug, title: v.title.trim(), date: v.date, ...about, summary: v.summary.trim(), body: v.body };
       const files = postFiles(post, draftImages());
       await commit(token, { message: `Publish post: ${post.title}`, add: files.add });
       addPending({ ...post, body: files.body }, files.images);
@@ -159,6 +187,16 @@ function Editor({ onLock }) {
   };
 
   const err = c.errs;
+  /* A repository chosen in an earlier visit that isn't in today's list stays choosable. */
+  const savedName = v.project.startsWith('repo:') ? v.project.slice(5) : '';
+  const saved = savedName && !repos.list.some((r) => r.name === savedName) ? savedName : '';
+  const chosen = repos.list.find((r) => 'repo:' + r.name === v.project);
+  const projectHint = chosen ? (fromRepo(chosen).project !== chosen.name ? 'It’s on your Work page, so the post links there and to its code.'
+      : chosen.private ? 'Private, so the post names it without a link.' : 'Public, so the post ends with a link to it.')
+    : v.project === 'other' ? 'Type its name below.'
+    : repos.state === 'loading' ? 'Loading your newest repositories…'
+    : repos.state === 'failed' ? 'Your repositories couldn’t be loaded. Choose “Another project” to type a name.'
+    : 'Your seven newest repositories. A public one gets a link at the end of the post.';
   return (
     <>
       <Head lede="Publishing commits the post and its pictures to the repository, and the deploy workflow puts them live in about a minute." />
@@ -168,22 +206,33 @@ function Editor({ onLock }) {
             <input id="w-title" value={v.title} onChange={edit('title')} onBlur={c.blur('title')} maxLength={120} autoComplete="off"
               aria-invalid={err.title ? true : undefined} aria-describedby={describe('w-title', '', err.title)} />
           </Field>
-          <div className="row2">
-            <Field id="w-project" label="Project">
-              <select id="w-project" value={v.project} onChange={edit('project')}>
-                <option value="">Not about one project</option>
-                {site.projects.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
-              </select>
+          <Field id="w-project" label="Project" hint={projectHint}>
+            <select id="w-project" value={v.project} onChange={(e) => { setV({ ...v, project: e.target.value }); setNameErr(''); }} aria-describedby="w-project-hint">
+              <option value="">Not about one project</option>
+              {repos.list.length > 0 && (
+                <optgroup label="Your newest repositories">
+                  {repos.list.map((r) => <option key={r.name} value={'repo:' + r.name}>{r.name}{r.private ? ' (private)' : ''}</option>)}
+                </optgroup>
+              )}
+              {saved && <option value={v.project}>{saved}</option>}
+              <option value="other">Another project…</option>
+            </select>
+          </Field>
+          {v.project === 'other' && (
+            <Field id="w-project-name" label="Project name" error={nameErr} hint="Type a repository’s exact name and, if it’s public, the post links to it.">
+              <input id="w-project-name" value={v.projectName} onChange={named} onBlur={(e) => { if (!e.target.value.trim()) setNameErr(NAME_ERR); }}
+                maxLength={100} autoComplete="off" spellCheck="false"
+                aria-invalid={nameErr ? true : undefined} aria-describedby={describe('w-project-name', true, nameErr)} />
             </Field>
-            <Field id="w-date" label="Date" error={err.date}>
-              <input id="w-date" type="date" value={v.date} onChange={edit('date')} onBlur={c.blur('date')}
-                aria-invalid={err.date ? true : undefined} aria-describedby={describe('w-date', '', err.date)} />
-            </Field>
-          </div>
+          )}
+          <Field id="w-date" label="Date" error={err.date}>
+            <input id="w-date" type="date" value={v.date} onChange={edit('date')} onBlur={c.blur('date')}
+              aria-invalid={err.date ? true : undefined} aria-describedby={describe('w-date', '', err.date)} />
+          </Field>
           <Field id="w-summary" label="Summary" hint="One sentence for the post list.">
             <input id="w-summary" value={v.summary} onChange={edit('summary')} maxLength={200} autoComplete="off" aria-describedby="w-summary-hint" />
           </Field>
-          <Field id="w-body" label="Post" error={err.body} hint="Markdown: ## heading, **bold**, `code`, fenced ``` blocks, - lists, > quotes, ==highlight==. Pictures go in with the field below.">
+          <Field id="w-body" label="Post" error={err.body} hint={<>Markdown: ## heading, **bold**, `code`, fenced ``` blocks, - lists, &gt; quotes, ==highlight==. A picture is <code>![what it shows](link "caption")</code>: add your own with the field below, as many as you like, or link to one already online.</>}>
             <textarea id="w-body" ref={body} rows="14" value={v.body} onChange={edit('body')} onBlur={(e) => { sel.current = [e.target.selectionStart, e.target.selectionEnd]; c.blur('body')(e); }}
               spellCheck="true" aria-invalid={err.body ? true : undefined} aria-describedby={describe('w-body', true, err.body)} />
           </Field>

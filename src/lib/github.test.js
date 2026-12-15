@@ -1,4 +1,4 @@
-import { postFiles, commit, unlock, getToken, isOwner, lock } from './github';
+import { postFiles, commit, unlock, getToken, isOwner, lock, newestRepos, findRepo } from './github';
 import { parsePost } from '../../scripts/build-posts';
 
 const pic = (type) => ({ src: `data:image/${type};base64,QUJD`, w: 1600, h: 900 });
@@ -28,7 +28,29 @@ describe('postFiles', () => {
   });
 });
 
+describe('postFiles with a project that is not on the Work page', () => {
+  test('quotes the name, adds the repository link, and reads back the same', () => {
+    const post = { slug: 'b', title: 'T', date: '2026-12-15', project: 'capstone_RAG: part 2', repo: 'https://github.com/Codexgrey/capstone_RAG', summary: '', body: 'Some words here for the body.' };
+    const { add } = postFiles(post, {});
+    expect(add[0].content).toContain('project: "capstone_RAG: part 2"\nrepo: https://github.com/Codexgrey/capstone_RAG\n');
+    expect(parsePost(add[0].content, 'b.md')).toMatchObject({ project: 'capstone_RAG: part 2', repo: 'https://github.com/Codexgrey/capstone_RAG' });
+  });
+
+  test('writes no repo line for a private repository or a typed name', () => {
+    const { add } = postFiles({ slug: 'c', title: 'T', date: '2026-12-15', project: 'secret-thing', repo: '', summary: '', body: 'x' }, {});
+    expect(add[0].content).toContain('project: secret-thing\n');
+    expect(add[0].content).not.toContain('repo:');
+  });
+});
+
 describe('parsePost', () => {
+  test('only links to a repository on GitHub', () => {
+    const head = (repo) => `---\ntitle: "T"\ndate: 2026-01-01\nrepo: ${repo}\n---\nx`;
+    expect(parsePost(head('https://github.com/Codexgrey/my.repo_1'), 'a.md').repo).toBe('https://github.com/Codexgrey/my.repo_1');
+    ['javascript:alert(1)', 'http://github.com/Codexgrey/x', 'https://evil.example/Codexgrey/x', 'https://github.com/Codexgrey/x/issues', '"https://github.com/a/b onclick=x"']
+      .forEach((bad) => expect(() => parsePost(head(bad), 'a.md')).toThrow(/repo must be/));
+  });
+
   test('rejects a post without a title or date', () => {
     expect(() => parsePost('---\ndate: 2026-01-01\n---\nx', 'a.md')).toThrow(/title/);
     expect(() => parsePost('---\ntitle: "T"\n---\nx', 'a.md')).toThrow(/date/);
@@ -124,5 +146,39 @@ describe('commit', () => {
   test('gives up after the second refusal', async () => {
     fakeGitHub(routes([422, { message: 'Update is not a fast forward' }]));
     await expect(commit('tok', { message: 'm', add: [{ path: 'a', content: 'x' }] })).rejects.toThrow(/fast forward/);
+  });
+});
+
+describe('newestRepos', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const PUB = 'GET /users/Codexgrey/repos?type=owner&sort=created&direction=desc&per_page=30';
+  const ALL = 'GET /user/repos?affiliation=owner&sort=created&direction=desc&per_page=30';
+  const repo = (name, created, more = {}) => ({ name, html_url: `https://github.com/Codexgrey/${name}`, private: false, fork: false, created_at: created, owner: { login: 'Codexgrey' }, ...more });
+
+  test('puts public and private repositories together, newest first, seven at most', async () => {
+    const pub = ['a', 'b', 'c', 'd', 'e', 'f'].map((n, i) => repo(n, `2026-0${i + 1}-01T00:00:00Z`));
+    fakeGitHub({
+      [PUB]: [200, [...pub, repo('.github', '2026-12-15T00:00:00Z'), repo('Codexgrey', '2026-12-14T00:00:00Z'), repo('forked', '2026-12-13T00:00:00Z', { fork: true })]],
+      [ALL]: [200, [repo('hidden', '2026-11-01T00:00:00Z', { private: true }), repo('f', '2026-06-01T00:00:00Z'), repo('theirs', '2026-12-01T00:00:00Z', { owner: { login: 'someone' } })]],
+    });
+    const list = await newestRepos('tok');
+    expect(list.map((r) => r.name)).toEqual(['hidden', 'f', 'e', 'd', 'c', 'b', 'a']);
+    expect(list[0]).toEqual({ name: 'hidden', url: 'https://github.com/Codexgrey/hidden', private: true, created: '2026-11-01T00:00:00Z' });
+  });
+
+  test('still lists the public ones when the token can only see this site', async () => {
+    fakeGitHub({ [PUB]: [200, [repo('a', '2026-01-01T00:00:00Z')]], [ALL]: [403, { message: 'Resource not accessible' }] });
+    expect((await newestRepos('tok')).map((r) => r.name)).toEqual(['a']);
+  });
+
+  test('fails when GitHub answers neither list', async () => {
+    fakeGitHub({});
+    await expect(newestRepos('tok')).rejects.toThrow();
+  });
+
+  test('findRepo gives null for a repository that is not there', async () => {
+    fakeGitHub({ 'GET /repos/Codexgrey/real': [200, repo('real', '2026-01-01T00:00:00Z')] });
+    expect(await findRepo('tok', 'nope')).toBeNull();
+    expect((await findRepo('tok', 'real')).url).toBe('https://github.com/Codexgrey/real');
   });
 });

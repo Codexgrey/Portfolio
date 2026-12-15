@@ -151,8 +151,8 @@ dl.kv .tz{color:var(--muted)}
 .pagehead{background:var(--hero);color:var(--hero-ink);padding:clamp(24px,4vw,48px) 0 clamp(40px,6vw,72px)}
 .pagehead .lede{color:var(--hero-ink)}
 .pagehead .meta{color:var(--hero-muted)}
-.pagehead .links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
-.pagehead .links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 
 /* project page */
 .facts-grid{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
@@ -184,8 +184,10 @@ figure.code pre{margin:0;padding:4px 16px 18px;overflow-x:auto;font:400 .875rem/
 .field{margin:0 0 20px}
 .field label{display:block;font-weight:700;margin:0 0 6px}
 .hint{font-size:var(--small);color:var(--muted);margin:-2px 0 8px}
+.hint code{font-family:var(--mono);font-size:.95em;color:var(--ink);background:var(--sunk);padding:.05em .3em;border-radius:4px;white-space:nowrap}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field-bg);border:1px solid var(--field);border-radius:var(--r);padding:11px 12px;min-height:48px}
 textarea{font:400 .9375rem/1.6 var(--mono);resize:vertical}
+input[type=date]{max-width:16rem}
 [aria-invalid=true]{border-color:var(--danger)}
 .err{color:var(--danger);font-size:var(--small);margin:6px 0 0}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 16px}

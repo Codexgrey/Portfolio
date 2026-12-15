@@ -98,6 +98,36 @@ export async function exists(token, path) {
   catch (e) { if (e.status === 404) return false; throw e; }
 }
 
+/* Repositories for the write page's project list. Only what a post needs is kept. */
+const repoInfo = (r) => ({ name: r.name, url: r.html_url, private: Boolean(r.private), created: r.created_at || '' });
+const mine = (r) => r && r.owner && r.owner.login.toLowerCase() === OWNER.toLowerCase();
+/* The account's own settings repositories are not projects. */
+const SETTINGS = new Set(['.github', OWNER.toLowerCase()]);
+
+/* The owner's newest repositories, newest first, forks left out. Public ones come from the
+   account's public list; private ones show up too when the token was given access to them. */
+export async function newestRepos(token, n = 7) {
+  const asked = await Promise.allSettled([
+    gh(token, `/users/${OWNER}/repos?type=owner&sort=created&direction=desc&per_page=30`),
+    gh(token, '/user/repos?affiliation=owner&sort=created&direction=desc&per_page=30'),
+  ]);
+  if (asked.every((a) => a.status === 'rejected')) throw asked[0].reason;
+  const found = new Map();
+  asked.forEach((a) => {
+    if (a.status !== 'fulfilled' || !Array.isArray(a.value)) return;
+    a.value.forEach((r) => {
+      if (mine(r) && !r.fork && !SETTINGS.has(r.name.toLowerCase()) && !found.has(r.name)) found.set(r.name, repoInfo(r));
+    });
+  });
+  return [...found.values()].sort((a, b) => b.created.localeCompare(a.created)).slice(0, n);
+}
+
+/* One of the owner's repositories by name, or null when there is none this token can see. */
+export async function findRepo(token, name) {
+  try { const r = await gh(token, `/repos/${OWNER}/${encodeURIComponent(name)}`); return mine(r) ? repoInfo(r) : null; }
+  catch (e) { if (e.status === 404 || e.status === 403) return null; throw e; }
+}
+
 export async function listDir(token, path) {
   try { const l = await gh(token, `/repos/${OWNER}/${REPO}/contents/${path}`); return Array.isArray(l) ? l.map((f) => f.path) : []; }
   catch (e) { if (e.status === 404) return []; throw e; }
@@ -118,7 +148,9 @@ export function postFiles(post, pictures) {
     return `](${site} =${pic.w}x${pic.h}`;
   });
   const head = ['---', `title: ${JSON.stringify(post.title)}`, `date: ${post.date}`];
-  if (post.project) head.push(`project: ${post.project}`);
+  /* A project slug from the Work page stays bare; any other name is quoted, so colons and quotes are safe. */
+  if (post.project) head.push(`project: ${/^[a-z0-9-]+$/.test(post.project) ? post.project : JSON.stringify(post.project)}`);
+  if (post.repo) head.push(`repo: ${post.repo}`);
   if (post.summary) head.push(`summary: ${JSON.stringify(post.summary)}`);
   const file = head.concat('---', '', body.trim(), '').join('\n');
   add.unshift({ path: `content/posts/${post.slug}.md`, content: file });

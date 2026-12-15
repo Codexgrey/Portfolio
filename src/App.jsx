@@ -19,7 +19,8 @@ export default function App() {
 
   useEffect(() => {
     const t = r.p ? r.p.title : TITLES[r.name];
-    document.title = t ? `${t} | ${site.name}` : `${site.name}, ${site.role}`;
+    /* Tabs read Codexgrey, with the page's own name first anywhere but home. */
+    document.title = t ? `${t} | ${site.brand}` : site.brand;
   }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* A new page starts at the top with focus on the content, so keyboard and screen reader

@@ -3,7 +3,8 @@
 const site = {
   "name": "Collins Ovuakporaye",
   "handle": "codexgrey",
-  "role": "DevOps and software engineer",
+  "brand": "Codexgrey",
+  "role": "DevOps and Software Engineer",
   "place": "Nicosia, Cyprus",
   "tz": "Asia/Nicosia",
   "links": {
