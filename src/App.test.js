@@ -22,8 +22,13 @@ test('visitors do not see the write button; the owner does', () => {
   expect(screen.queryByRole('link', { name: 'Write a post' })).toBeNull();
   unmount();
   localStorage.setItem('pf-gh-token', JSON.stringify('tok'));
-  at('#writing');
-  expect(screen.getByRole('link', { name: 'Write a post' })).toHaveAttribute('href', '#write');
+  try {
+    at('#writing');
+    expect(screen.getByRole('link', { name: 'Write a post' })).toHaveAttribute('href', '#write');
+  } finally {
+    /* setupTests.js also clears storage before every test; this keeps the test whole on its own. */
+    localStorage.removeItem('pf-gh-token');
+  }
 });
 
 test('the write page asks a visitor for a token and shows no editor', () => {
