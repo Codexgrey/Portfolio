@@ -19,12 +19,12 @@ const site = {
   "skills": [
     [
       "pipelines & containers",
-      "Git, GitHub Actions, Tekton, OpenShift Pipelines, Docker, gunicorn",
+      "GitHub Actions, Tekton, OpenShift Pipelines, Docker, gunicorn",
       "pipelines"
     ],
     [
       "testing, quality & security",
-      "Playwright, Selenium, Behave, unittest, nose, factory-boy, coverage, pylint, flake8, Snyk",
+      "Playwright, Selenium, Behave, unittest, nose, factory-boy, pylint, flake8, Snyk",
       "testing"
     ],
     [
