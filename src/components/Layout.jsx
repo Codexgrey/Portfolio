@@ -19,23 +19,26 @@ export const Ext = ({ href: to, className, children }) => (
 );
 
 const HERO = { light: '#0f1a14', dark: '#13221a' };
-/* A theme chosen with the button; public/theme.js applies it before the page paints. */
-const KEY_THEME = 'pf-theme';
+/* A theme chosen with the button lasts only while the page is open: it is never saved, so every
+   load and reload starts from the device's theme. It lives on the root element as data-theme,
+   which a move to another page here keeps. Older versions saved it as pf-theme; that is wiped. */
+const KEY_OLD_THEME = 'pf-theme';
 
 const deviceTheme = () => (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 /* 'light' or 'dark' when chosen with the button, 'auto' while following the device. */
-const savedMode = () => { const t = store.get(KEY_THEME); return t === 'light' || t === 'dark' ? t : 'auto'; };
+const shownMode = () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; };
 
-/* Where a press goes. Following the device, it goes to the other theme, so the first press
-   always changes what you see; then to the device's own theme; then back to following the device. */
+/* Where a press goes: every press switches to the theme not shown. Landing on the device's
+   theme means following the device again, so the button goes between the two. */
 export function nextMode(mode, device) {
-  if (mode === 'auto') return device === 'dark' ? 'light' : 'dark';
-  return mode === device ? 'auto' : device;
+  const other = (mode === 'auto' ? device : mode) === 'dark' ? 'light' : 'dark';
+  return other === device ? 'auto' : other;
 }
 
 function ThemeToggle() {
-  const [mode, setMode] = useState(savedMode);
+  const [mode, setMode] = useState(shownMode);
   const [device, setDevice] = useState(deviceTheme);
+  useEffect(() => { store.drop(KEY_OLD_THEME); }, []);
   useEffect(() => {
     const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
     const on = () => setDevice(deviceTheme());
@@ -50,8 +53,8 @@ function ThemeToggle() {
   const next = nextMode(mode, device);
   const press = () => {
     const root = document.documentElement;
-    if (next === 'auto') { root.removeAttribute('data-theme'); store.drop(KEY_THEME); }
-    else { root.setAttribute('data-theme', next); store.set(KEY_THEME, next); }
+    if (next === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', next);
     setMode(next);
   };
   const label = (mode === 'auto' ? 'Theme follows your device' : `Theme: ${mode}`) + '. '
