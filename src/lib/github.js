@@ -101,11 +101,12 @@ export async function exists(token, path) {
 /* Repositories for the write page's project list. Only what a post needs is kept. */
 const repoInfo = (r) => ({ name: r.name, url: r.html_url, private: Boolean(r.private), created: r.created_at || '' });
 const mine = (r) => r && r.owner && r.owner.login.toLowerCase() === OWNER.toLowerCase();
-/* The account's own settings repositories are not projects. */
+/* The account's own settings repositories are not projects. Forks are: course labs often start as one. */
 const SETTINGS = new Set(['.github', OWNER.toLowerCase()]);
 
-/* The owner's newest repositories, newest first, forks left out. Public ones come from the
-   account's public list; private ones show up too when the token was given access to them. */
+/* The owner's newest repositories, newest first. Public ones come from the account's public list;
+   private ones show up too when the token was given access to them. With only the two settings
+   repositories left out, one page of 30 always holds seven when the account has that many. */
 export async function newestRepos(token, n = 7) {
   const asked = await Promise.allSettled([
     gh(token, `/users/${OWNER}/repos?type=owner&sort=created&direction=desc&per_page=30`),
@@ -116,7 +117,7 @@ export async function newestRepos(token, n = 7) {
   asked.forEach((a) => {
     if (a.status !== 'fulfilled' || !Array.isArray(a.value)) return;
     a.value.forEach((r) => {
-      if (mine(r) && !r.fork && !SETTINGS.has(r.name.toLowerCase()) && !found.has(r.name)) found.set(r.name, repoInfo(r));
+      if (mine(r) && !SETTINGS.has(r.name.toLowerCase()) && !found.has(r.name)) found.set(r.name, repoInfo(r));
     });
   });
   return [...found.values()].sort((a, b) => b.created.localeCompare(a.created)).slice(0, n);

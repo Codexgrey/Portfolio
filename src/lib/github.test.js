@@ -155,15 +155,15 @@ describe('newestRepos', () => {
   const ALL = 'GET /user/repos?affiliation=owner&sort=created&direction=desc&per_page=30';
   const repo = (name, created, more = {}) => ({ name, html_url: `https://github.com/Codexgrey/${name}`, private: false, fork: false, created_at: created, owner: { login: 'Codexgrey' }, ...more });
 
-  test('puts public and private repositories together, newest first, seven at most', async () => {
+  test('puts public and private repositories together, forks included, newest first, seven at most', async () => {
     const pub = ['a', 'b', 'c', 'd', 'e', 'f'].map((n, i) => repo(n, `2026-0${i + 1}-01T00:00:00Z`));
     fakeGitHub({
       [PUB]: [200, [...pub, repo('.github', '2026-12-15T00:00:00Z'), repo('Codexgrey', '2026-12-14T00:00:00Z'), repo('forked', '2026-12-13T00:00:00Z', { fork: true })]],
       [ALL]: [200, [repo('hidden', '2026-11-01T00:00:00Z', { private: true }), repo('f', '2026-06-01T00:00:00Z'), repo('theirs', '2026-12-01T00:00:00Z', { owner: { login: 'someone' } })]],
     });
     const list = await newestRepos('tok');
-    expect(list.map((r) => r.name)).toEqual(['hidden', 'f', 'e', 'd', 'c', 'b', 'a']);
-    expect(list[0]).toEqual({ name: 'hidden', url: 'https://github.com/Codexgrey/hidden', private: true, created: '2026-11-01T00:00:00Z' });
+    expect(list.map((r) => r.name)).toEqual(['forked', 'hidden', 'f', 'e', 'd', 'c', 'b']);
+    expect(list[1]).toEqual({ name: 'hidden', url: 'https://github.com/Codexgrey/hidden', private: true, created: '2026-11-01T00:00:00Z' });
   });
 
   test('still lists the public ones when the token can only see this site', async () => {
