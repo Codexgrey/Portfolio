@@ -6,7 +6,8 @@
      ---
      title: "The CI workflow behind my Flask counter service"
      date: 2026-11-20
-     project: ci-cd-pipeline        (optional, a project slug from src/content/site.js)
+     project: ci-cd-pipeline        (optional: a project slug from src/content/site.js, or any name)
+     repo: https://github.com/Codexgrey/ci-cd-final-project   (optional, a public repository to link to)
      summary: "One sentence for the post list."   (optional)
      ---
    Quoted values are read as JSON strings, so quotes and colons inside them are safe. */
@@ -17,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'content', 'posts');
 const OUT = path.join(ROOT, 'src', 'generated', 'posts.json');
+/* The same rule as REPO_URL in src/lib/projects.js: a post only links to a repository on GitHub. */
+const REPO_URL = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 
 /* Reads one post. `file` is its file name, which gives the slug and names it in errors. */
 export function parsePost(text, file) {
@@ -35,8 +38,11 @@ export function parsePost(text, file) {
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`${file}: file names must be lowercase letters, digits and hyphens`);
   if (!meta.title) throw new Error(`${file}: the header needs a title`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date || '')) throw new Error(`${file}: the header needs a date like 2026-11-20`);
-  if (meta.project && !/^[a-z0-9-]+$/.test(meta.project)) throw new Error(`${file}: project must be a project slug`);
-  return { slug, title: meta.title, date: meta.date, project: meta.project || '', summary: meta.summary || '', body: raw.slice(m[0].length).trim() };
+  if (meta.project && meta.project.length > 100) throw new Error(`${file}: the project name is longer than 100 characters`);
+  if (meta.repo && !REPO_URL.test(meta.repo)) throw new Error(`${file}: repo must be a link like https://github.com/Codexgrey/name`);
+  const post = { slug, title: meta.title, date: meta.date, project: meta.project || '', summary: meta.summary || '', body: raw.slice(m[0].length).trim() };
+  if (meta.repo) post.repo = meta.repo;
+  return post;
 }
 
 function build() {

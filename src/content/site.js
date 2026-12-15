@@ -3,7 +3,8 @@
 const site = {
   "name": "Collins Ovuakporaye",
   "handle": "codexgrey",
-  "role": "DevOps and software engineer",
+  "brand": "Codexgrey",
+  "role": "DevOps and Software Engineer",
   "place": "Nicosia, Cyprus",
   "tz": "Asia/Nicosia",
   "links": {
@@ -18,12 +19,12 @@ const site = {
   "skills": [
     [
       "pipelines & containers",
-      "GitHub Actions, Tekton, Docker, gunicorn",
+      "GitHub Actions, Tekton, OpenShift Pipelines, Docker, gunicorn",
       "pipelines"
     ],
     [
-      "testing & quality",
-      "Playwright, Selenium, Behave, nose, factory-boy, flake8",
+      "testing, quality & security",
+      "Playwright, Selenium, Behave, unittest, nose, factory-boy, pylint, flake8, Snyk",
       "testing"
     ],
     [
@@ -43,27 +44,27 @@ const site = {
     ],
     [
       "cloud & hosting",
-      "AWS (Lambda, EC2, EBS, S3), Azure, Vercel, Netlify, GitHub Pages",
+      "AWS (Lambda, EC2, EBS, S3), Azure, IBM Watson NLP, Vercel, Netlify, GitHub Pages",
       "cloud"
     ]
   ],
   "experience": [
     {
       "when": "2022 to now",
-      "what": "Freelance software developer",
-      "where": "Remote and hybrid, Nicosia",
+      "what": "freelance software engineer",
+      "where": "Remote and Hybrid (Nicosia)",
       "note": "Web applications for clients in media, research and education. Docker containerisation, Python and PowerShell automation for AWS backups and Azure patch scheduling, and ownership from requirements to deployment."
     },
     {
       "when": "2022",
-      "what": "Full stack engineer",
-      "where": "Highpolar Softwares, remote (Boston, US)",
+      "what": "full stack engineer",
+      "where": "Highpolar Softwares, Remote (Boston, US)",
       "note": "Feature work in a remote team, with code review and two-week sprints."
     },
     {
       "when": "2021",
-      "what": "Full stack developer, intern",
-      "where": "Univelcity, Lagos",
+      "what": "full stack developer, intern",
+      "where": "Univelcity, On-site (Lagos, Nigeria)",
       "note": "Nine months of frontend and backend features under senior mentorship."
     }
   ],

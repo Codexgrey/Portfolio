@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import site from '../content/site';
 import { href } from '../lib/router';
 import { allPosts, postsFor, markGone } from '../lib/posts';
+import { postProject } from '../lib/projects';
 import { fmtDate, readMins } from '../lib/util';
 import { useClock, tzNote } from '../lib/time';
 import { peekFlash, clearFlash, setFlash } from '../lib/flash';
@@ -27,7 +28,7 @@ export function Home() {
     <>
       <section className="hero"><div className="in">
         <h1 className="display">{site.name}</h1>
-        <p className="role">DevOps and software engineer <span>in Nicosia, Cyprus. I build the pipelines that test and ship software, and the software too.</span></p>
+        <p className="role">DevOps and Software Engineer <span>in Nicosia, Cyprus. I build the pipelines that test and ship software, and the software too.</span></p>
         <Pipeline project={project('ci-cd-pipeline')} intro={<>The pipeline from my <a href={href.project('ci-cd-pipeline')}>CI/CD project</a>. Pick a stage to see the command it runs.</>} />
       </div></section>
       <section className="band"><div className="in">
@@ -38,8 +39,8 @@ export function Home() {
         <dl className="kv">
           <div><dt>Local time</dt><dd><time className="time" dateTime={now}>{now}</time> in Nicosia{tz.utc && <>, <span className="tz">{tz.utc}, {tz.diff}</span></>}</dd></div>
           <div><dt>Building</dt><dd>My capstone project, course 15 of the <Ext href={site.specialization.href}>{site.specialization.name}</Ext> specialization on Coursera. Each project gets a write-up on the <a href={href.writing}>blog</a>.</dd></div>
-          <div><dt>Looking for</dt><dd>DevOps and software engineering roles. <a className="nw" href={href.contact}>Get in touch</a></dd></div>
-          <div><dt>Studied</dt><dd>B.Eng. Computer Engineering, Cyprus International University, 2022 to 2026, High Honours</dd></div>
+          <div><dt>Looking for</dt><dd>DevOps and Software Engineering roles. <a className="nw" href={href.contact}>Get in touch</a></dd></div>
+          <div><dt>Studied</dt><dd>BSc. Computer Engineering, Cyprus International University, 2022 to 2026, High Honours</dd></div>
         </dl>
       </div></section>
       <section className="band" aria-labelledby="work-h"><div className="in">
@@ -160,7 +161,7 @@ function DeletePost({ p }) {
 
 export function Post({ p }) {
   const flash = useFlash();
-  const pr = p.project && project(p.project);
+  const pr = postProject(p);
   return (
     <>
       <section className="pagehead"><div className="in">
@@ -174,7 +175,13 @@ export function Post({ p }) {
         {isOwner() && <DeletePost p={p} />}
       </div></section>
       <section className="band"><div className="in">
-        {pr && <><p className="note">This post is about</p><h2><a href={href.project(pr.slug)}>{pr.title}</a></h2></>}
+        {pr && (
+          <>
+            <p className="note">This post is about</p>
+            <h2>{pr.page ? <a href={href.project(pr.page)}>{pr.name}</a> : pr.name}</h2>
+            {pr.repo && <p className="links"><Ext href={pr.repo}>Source on GitHub</Ext></p>}
+          </>
+        )}
         <a className="go" href={href.writing}>All posts</a>
       </div></section>
     </>
@@ -186,12 +193,14 @@ export function About() {
     <>
       <section className="pagehead"><div className="in">
         <h1 className="page">About</h1>
-        <p className="lede">I’m Collins, a DevOps and software engineer based in Nicosia, Cyprus.</p>
+        <p className="lede">I’m Collins, a DevOps and Software Engineer based in Nicosia, Cyprus.</p>
       </div></section>
       <section className="band surface"><div className="in two">
         <div>
-          <p>I studied Computer Engineering at Cyprus International University and have worked as a freelance developer since 2022: web applications for clients in media, research and education, and the Docker images, scripts and pipelines that keep them running.</p>
-          <p>Most of my time now goes into CI/CD: GitHub Actions and Tekton pipelines, container builds and the tests that gate them, through the {site.specialization.name} specialization, which I’m finishing with its capstone project. I write up what I build, including the parts that went wrong.</p>
+          <p>I build business logic, applications and tools for clients around the world, mostly with React, Next.js, TypeScript and Python with Django. I’ve also built cloud automation in Python and PowerShell for AWS and Azure, for clients in the US.</p>
+          <p>Lately my focus has been AI tools and systems, like everyone else’s: working with Claude Code, Claude Design and Codex, trying open models from Hugging Face, and adding AI workflows to client projects when they ask for them.</p>
+          <p>On the DevOps side I’m practising with Docker, Kubernetes and IBM’s OpenShift through the {site.specialization.name} specialization, which I’m finishing with its capstone project.</p>
+          <p>I’m at home in team workflows: agile sprints, code review, and working inside codebases that were there before me. I like pairing sound engineering fundamentals with curiosity, whether that’s tuning a retrieval pipeline, automating a tedious cloud task, or taking a UI from a Figma prototype to production. I write up what I build, including the parts that went wrong.</p>
         </div>
         <div><h2>Experience</h2>
           <ol className="exp">{site.experience.map((x) => (
@@ -206,7 +215,7 @@ export function About() {
       <section className="band surface" id="contact" aria-labelledby="contact-h"><div className="in two">
         <div>
           <h2 id="contact-h">Get in touch</h2>
-          <p>Open to DevOps and software engineering roles. I reply within a few days.</p>
+          <p>Open to DevOps and Software Engineering roles. I reply within a few days.</p>
           <p><Ext href={site.links.github} className="go">GitHub</Ext><br /><Ext href={site.links.linkedin} className="go">LinkedIn</Ext><br /><Ext href={site.links.resume} className="go">Résumé</Ext></p>
         </div>
         <ContactForm />

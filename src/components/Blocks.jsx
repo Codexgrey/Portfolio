@@ -8,7 +8,7 @@ import { Ext } from './Layout';
 
 /* The pipeline from a project: pick a stage to see the command it runs. */
 export function Pipeline({ project, intro }) {
-  const [on, setOn] = useState(1);
+  const [on, setOn] = useState(0);
   const id = 'cmd-' + project.slug;
   return (
     <div className="pipe">
@@ -53,7 +53,7 @@ export const PostList = ({ posts }) => (
 export const Cta = () => (
   <section className="band dark cta">
     <div className="in">
-      <h2>Open to DevOps and software roles.</h2>
+      <h2>Open to DevOps and Software Engineering roles.</h2>
       <p className="muted">Based in Nicosia, Cyprus. I reply within a few days.</p>
       <div className="actions">
         <a className="btn primary" href={href.contact}>Send me a message</a>
