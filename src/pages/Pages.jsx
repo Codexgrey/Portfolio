@@ -197,8 +197,10 @@ export function About() {
       </div></section>
       <section className="band surface"><div className="in two">
         <div>
-          <p>I studied Computer Engineering at Cyprus International University and have worked as a freelance software engineer since 2022: web applications for clients in media, research and education, and the Docker images, scripts and pipelines that keep them running.</p>
-          <p>Most of my time now goes into CI/CD: GitHub Actions and Tekton pipelines, container builds and the tests that gate them, through the {site.specialization.name} specialization, which I’m finishing with its capstone project. I write up what I build, including the parts that went wrong.</p>
+          <p>I build business logic, applications and tools for clients around the world, mostly with React, Next.js, TypeScript and Python with Django. I’ve also built cloud automation in Python and PowerShell for AWS and Azure, for clients in the US.</p>
+          <p>Lately my focus has been AI tools and systems, like everyone else’s: working with Claude Code, Claude Design and Codex, trying open models from Hugging Face, and adding AI workflows to client projects when they ask for them.</p>
+          <p>On the DevOps side I’m practising with Docker, Kubernetes and IBM’s OpenShift through the {site.specialization.name} specialization, which I’m finishing with its capstone project.</p>
+          <p>I’m at home in team workflows: agile sprints, code review, and working inside codebases that were there before me. I like pairing sound engineering fundamentals with curiosity, whether that’s tuning a retrieval pipeline, automating a tedious cloud task, or taking a UI from a Figma prototype to production. I write up what I build, including the parts that went wrong.</p>
         </div>
         <div><h2>Experience</h2>
           <ol className="exp">{site.experience.map((x) => (
