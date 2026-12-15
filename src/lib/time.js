@@ -5,7 +5,7 @@ import { pad } from './util';
 
 export function nicosiaTime(d = new Date()) {
   try { return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: site.tz }).format(d); }
-  catch (e) { return ''; }
+  catch { return ''; }
 }
 
 /* Re-renders every 15 seconds, so the minute never lags by much. */
@@ -25,7 +25,7 @@ export function tzOffset(d) {
     new Intl.DateTimeFormat('en-US', { timeZone: site.tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
       .formatToParts(new Date(t)).forEach((p) => { o[p.type] = p.value; });
     return Math.round((Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour % 24, +o.minute) - t) / 60000);
-  } catch (e) { return null; }
+  } catch { return null; }
 }
 
 /* { utc: "UTC+2", diff: "2 hours ahead of you" }, worked out for the visitor's own clock. */

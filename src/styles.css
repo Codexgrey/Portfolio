@@ -87,7 +87,7 @@ mark{background:none;color:inherit;font-family:var(--mono);font-size:.92em;text-
 .pipe .fail{color:var(--hero-ink)}
 .pipe .fail .node{border-color:#ff8a80;color:#ff8a80}
 .pipe .cmd{margin:24px 0 0;padding:16px 20px;background:var(--hero-sunk);border-radius:var(--r);font:400 clamp(.875rem,.8rem + .3vw,1.0625rem)/1.5 var(--mono);color:var(--hero-ink);white-space:pre-wrap;overflow-wrap:break-word}
-.pipe .cmd .p{color:var(--accent);user-select:none}
+.pipe .cmd .p{color:var(--accent);-webkit-user-select:none;user-select:none}
 .pipe .why{margin:12px 0 0;color:var(--hero-muted);font-size:var(--small);max-width:60ch}
 .pipe .why a{color:var(--hero-ink)}
 @media (max-width:520px){.pipe .node{width:48px;height:48px}.pipe ol::before{top:23px}.pipe button,.pipe .stage{font-size:.8125rem}}

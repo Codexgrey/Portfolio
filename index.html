@@ -2,16 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <!-- Only the site's own scripts run, and it only talks to GitHub (publishing) and EmailJS (contact form). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.github.com https://api.emailjs.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Collins Ovuakporaye, DevOps and software engineer</title>
   <meta name="description" content="Collins Ovuakporaye, DevOps and software engineer in Nicosia. CI/CD pipelines, containers, cloud automation, and notes from the projects." />
   <meta name="theme-color" content="#0f1a14" />
   <meta name="color-scheme" content="light dark" />
-  <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
-  <link rel="preload" href="%PUBLIC_URL%/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+  <link rel="preload" href="%BASE_URL%fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Collins Ovuakporaye" />
   <meta property="og:title" content="Collins Ovuakporaye, DevOps and software engineer" />
@@ -22,22 +20,13 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Collins Ovuakporaye, DevOps and software engineer, in large type on a deep green band." />
   <meta name="twitter:card" content="summary_large_image" />
-  <script src="%PUBLIC_URL%/theme.js"></script>
-  <style>
-@font-face{font-family:'Atkinson Hyperlegible Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(%PUBLIC_URL%/fonts/atkinson-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Atkinson Hyperlegible Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(%PUBLIC_URL%/fonts/atkinson-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Atkinson Hyperlegible Next';font-style:italic;font-weight:400;font-display:swap;src:url(%PUBLIC_URL%/fonts/atkinson-next-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Atkinson Hyperlegible Next';font-style:italic;font-weight:400;font-display:swap;src:url(%PUBLIC_URL%/fonts/atkinson-next-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:400 700;font-display:swap;src:url(%PUBLIC_URL%/fonts/atkinson-next-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:400 700;font-display:swap;src:url(%PUBLIC_URL%/fonts/atkinson-next-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Hubot Sans';font-style:normal;font-weight:700 800;font-stretch:100% 125%;font-display:swap;src:url(%PUBLIC_URL%/fonts/hubot-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-@font-face{font-family:'Hubot Sans';font-style:normal;font-weight:700 800;font-stretch:100% 125%;font-display:swap;src:url(%PUBLIC_URL%/fonts/hubot-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-  </style>
+  <script vite-ignore src="%BASE_URL%theme.js"></script>
 </head>
 <body>
   <noscript>
     <p style="max-width:40rem;margin:48px auto;padding:0 16px;font:400 1.0625rem/1.6 system-ui,sans-serif">Collins Ovuakporaye, DevOps and software engineer in Nicosia, Cyprus. This site needs JavaScript. The code is on <a href="https://github.com/Codexgrey">GitHub</a>.</p>
   </noscript>
   <div id="root"></div>
+  <script type="module" src="/src/index.jsx"></script>
 </body>
 </html>

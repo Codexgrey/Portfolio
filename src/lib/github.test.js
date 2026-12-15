@@ -40,21 +40,21 @@ describe('parsePost', () => {
 /* A fake api.github.com: answers by method and path, and records every call. */
 function fakeGitHub(routes) {
   const calls = [];
-  global.fetch = jest.fn(async (url, opts = {}) => {
+  vi.stubGlobal('fetch', vi.fn(async (url, opts = {}) => {
     const method = opts.method || 'GET';
     const path = url.replace('https://api.github.com', '');
     calls.push({ method, path, body: opts.body ? JSON.parse(opts.body) : undefined, auth: opts.headers.Authorization });
     const hit = routes[`${method} ${path}`];
     const [status, json] = typeof hit === 'function' ? hit(calls) : hit || [404, { message: 'Not Found' }];
     return { ok: status < 300, status, json: async () => json };
-  });
+  }));
   return calls;
 }
 
 const R = '/repos/Codexgrey/Portfolio';
 
 describe('unlock', () => {
-  afterEach(() => { delete global.fetch; });
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   test('keeps a token that can push to the repository', async () => {
     fakeGitHub({ [`GET ${R}`]: [200, { default_branch: 'master', permissions: { push: true } }] });
@@ -83,7 +83,7 @@ describe('unlock', () => {
 });
 
 describe('commit', () => {
-  afterEach(() => { delete global.fetch; });
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   const routes = (refAnswers) => ({
     [`GET ${R}`]: [200, { default_branch: 'master' }],

@@ -13,7 +13,7 @@ import { Stage } from '../components/Icons';
 
 const project = (slug) => site.projects.find((p) => p.slug === slug);
 const FEATURED = ['ci-cd-pipeline', 'product-catalog-tdd', 'cloud-automation', 'rag-system', 'threadnought', 'slide-generator'];
-const PUBLIC = process.env.PUBLIC_URL || '';
+const PUBLIC = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function useFlash() {
   const [msg] = useState(peekFlash);

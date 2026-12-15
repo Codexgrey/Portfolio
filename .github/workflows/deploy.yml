@@ -33,15 +33,14 @@ jobs:
       - name: Install
         run: yarn install --frozen-lockfile
 
+      - name: Lint
+        run: yarn lint
+
       - name: Test
-        run: yarn test --watchAll=false
-        env:
-          CI: true
+        run: yarn test
 
       - name: Build
         run: yarn build
-        env:
-          CI: true
 
       # The deploy commit is signed as GitHub's Actions bot. Set through git config: gh-pages'
       # --user option can't parse the bot's address, which has [bot] in it.

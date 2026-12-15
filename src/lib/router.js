@@ -16,7 +16,7 @@ export const href = {
 
 export function parse(hash, findPost) {
   let h = String(hash || '').replace(/^#\/?/, '');
-  try { h = decodeURIComponent(h); } catch (e) { /* keep it raw */ }
+  try { h = decodeURIComponent(h); } catch { /* keep it raw */ }
   h = LEGACY[h] || h;
   if (!h || h === 'home') return { name: 'home', hash: h };
   if (ANCHORS[h]) return { name: ANCHORS[h], hash: h, anchor: h };
