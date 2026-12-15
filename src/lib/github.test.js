@@ -1,4 +1,4 @@
-import { postFiles, commit, unlock, getToken, isOwner, lock, newestRepos, findRepo } from './github';
+import { postFiles, commit, unlock, getToken, isOwner, lock, resume, newestRepos, findRepo } from './github';
 import { parsePost } from '../../scripts/build-posts';
 
 const pic = (type) => ({ src: `data:image/${type};base64,QUJD`, w: 1600, h: 900 });
@@ -101,6 +101,72 @@ describe('unlock', () => {
     fakeGitHub({ [`GET ${R}`]: [200, { default_branch: 'master', permissions: { push: false } }] });
     await expect(unlock('tok')).rejects.toThrow(/Read and write/);
     expect(isOwner()).toBe(false);
+  });
+});
+
+describe('the token stays in one tab', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const inSession = () => sessionStorage.getItem('pf-gh-token');
+  const inLocal = () => localStorage.getItem('pf-gh-token');
+  const unlocked = async () => {
+    fakeGitHub({ [`GET ${R}`]: [200, { default_branch: 'master', permissions: { push: true } }] });
+    await unlock('tok');
+  };
+  /* The page unloading, then the next page load in the same tab. */
+  const leave = (persisted = false) => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted }));
+
+  test('unlocked, it is held in memory and in no storage a copied tab could start with', async () => {
+    await unlocked();
+    expect(getToken()).toBe('tok');
+    expect([inSession(), inLocal()]).toEqual([null, null]);
+  });
+
+  test('a reload keeps it: handed over as the page unloads, taken straight back out', async () => {
+    await unlocked();
+    leave();
+    expect(JSON.parse(inSession())).toBe('tok');
+    resume('reload');
+    expect(getToken()).toBe('tok');
+    expect(inSession()).toBeNull();
+  });
+
+  test.each(['navigate', 'back_forward', ''])('a %s load drops a handed-over token, so a new, copied or restored tab gets none', async (type) => {
+    await unlocked();
+    leave();
+    resume(type);
+    expect(getToken()).toBe('');
+    expect(inSession()).toBeNull();
+  });
+
+  test('a tab opened from an unlocked one starts with a copy of its sessionStorage, and finds no token there', async () => {
+    await unlocked();
+    const copy = { ...sessionStorage };
+    expect(copy['pf-gh-token']).toBeUndefined();
+  });
+
+  test('back from the back-forward cache, the handover is taken out of storage again', async () => {
+    await unlocked();
+    leave(true);
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    expect(getToken()).toBe('tok');
+    expect(inSession()).toBeNull();
+  });
+
+  test('a token an earlier version kept in localStorage moves to this tab once and is wiped there', () => {
+    localStorage.setItem('pf-gh-token', JSON.stringify('old'));
+    resume('navigate');
+    expect(getToken()).toBe('old');
+    expect([inSession(), inLocal()]).toEqual([null, null]);
+    resume('navigate');
+    expect(getToken()).toBe('');
+  });
+
+  test('locking forgets it everywhere', async () => {
+    await unlocked();
+    leave();
+    localStorage.setItem('pf-gh-token', JSON.stringify('old'));
+    lock();
+    expect([getToken(), isOwner(), inSession(), inLocal()]).toEqual(['', false, null, null]);
   });
 });
 
