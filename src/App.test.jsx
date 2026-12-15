@@ -4,11 +4,15 @@ import site from './content/site';
 import { parse } from './lib/router';
 import { findPost } from './lib/posts';
 import { nextMode } from './components/Layout';
+import { resume, lock } from './lib/github';
 
 function at(hash) {
   window.location.hash = hash;
   return render(<App />);
 }
+
+/* A tab the owner unlocked, as a reload hands it the token. */
+const unlockedTab = () => { sessionStorage.setItem('pf-gh-token', JSON.stringify('tok')); resume('reload'); };
 
 /* How a link is written in a "now" text in site.js: [text](address). */
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -48,13 +52,13 @@ test('visitors do not see the write button; the owner does', () => {
   const { unmount } = at('#writing');
   expect(screen.queryByRole('link', { name: 'Write a post' })).toBeNull();
   unmount();
-  sessionStorage.setItem('pf-gh-token', JSON.stringify('tok'));
+  unlockedTab();
   try {
     at('#writing');
     expect(screen.getByRole('link', { name: 'Write a post' }).getAttribute('href')).toBe('#write');
   } finally {
     /* setupTests.js also clears storage before every test; this keeps the test whole on its own. */
-    sessionStorage.removeItem('pf-gh-token');
+    lock();
   }
 });
 
@@ -86,7 +90,7 @@ test('the owner picks a project from their newest repositories, or types one', a
     ok: true, status: 200,
     json: async () => (url.includes('/users/') ? [repo('public-one', '2026-12-01T00:00:00Z')] : [repo('private-one', '2026-12-10T00:00:00Z', true)]),
   })));
-  sessionStorage.setItem('pf-gh-token', JSON.stringify('tok'));
+  unlockedTab();
   try {
     at('#write');
     const select = screen.getByLabelText('Project');
@@ -98,7 +102,7 @@ test('the owner picks a project from their newest repositories, or types one', a
     fireEvent.change(select, { target: { value: 'other' } });
     expect(screen.getByLabelText('Project name')).toBeTruthy();
   } finally {
-    sessionStorage.removeItem('pf-gh-token');
+    lock();
     vi.unstubAllGlobals();
   }
 });

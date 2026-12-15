@@ -48,7 +48,7 @@ function Locked({ onUnlock }) {
     <>
       <Head lede="Only the owner of this site can publish here." />
       <section className="band surface"><div className="in"><div className="locked">
-        <p>Publishing commits the post to the site’s GitHub repository, so it needs a token that can write to {OWNER}/{REPO}. This tab keeps it until you close the tab or lock writing, and a new tab asks for it again, so keep the token in a password manager: GitHub shows it only once.</p>
+        <p>Publishing commits the post to the site’s GitHub repository, so it needs a token that can write to {OWNER}/{REPO}. Only this tab keeps it, through reloads, until you close the tab or lock writing. Any other tab asks for it again, even one opened from this one, and so may this tab after you leave the site. Keep the token in a password manager: GitHub shows it only once.</p>
         <ol className="token-steps">
           <li>On GitHub, open <a href="https://github.com/settings/personal-access-tokens/new" rel="noopener" className="ext">a new fine-grained token</a>.</li>
           <li>Under Repository access, choose only {OWNER}/{REPO}.</li>

@@ -14,16 +14,38 @@ const KEY_TOKEN = 'pf-gh-token';
    click onto Publish or Delete. */
 export const framed = () => { try { return window.self !== window.top; } catch { return true; } };
 
-/* The token is kept in this tab only, until the tab is closed, not in the browser for good.
-   A token that an earlier version of the site kept in localStorage moves to this tab once and
-   is wiped from there. */
-export function getToken() {
+/* The token belongs to one tab. While a page is open it lives only in that page's memory, which
+   no other tab can get: a tab opened or duplicated from this one starts with a copy of its
+   sessionStorage, and the token is never in there while the page is open. To survive a reload,
+   the page hands the token over through sessionStorage as it unloads, and the next page load
+   takes it straight back out, keeping it only when that load is a reload. Any other load (a new,
+   copied or restored tab, coming back after leaving the site) drops it. */
+let held = '';
+
+const loadType = () => {
+  try { const n = performance.getEntriesByType('navigation')[0]; return n ? n.type : ''; } catch { return ''; }
+};
+
+/* Runs as the page loads. `type` is how it loaded: 'reload', 'navigate', 'back_forward'. */
+export function resume(type = loadType()) {
+  const handed = session.get(KEY_TOKEN);
+  session.drop(KEY_TOKEN);
+  /* An earlier version kept the token in localStorage for good: it moves to this tab once and is wiped. */
   const old = store.get(KEY_TOKEN);
-  if (old) { store.drop(KEY_TOKEN); if (!session.get(KEY_TOKEN)) session.set(KEY_TOKEN, old); }
-  return session.get(KEY_TOKEN) || '';
+  store.drop(KEY_TOKEN);
+  held = (type === 'reload' && handed) || old || '';
 }
-export const isOwner = () => !framed() && Boolean(getToken());
-export const lock = () => { session.drop(KEY_TOKEN); store.drop(KEY_TOKEN); };
+
+if (typeof window !== 'undefined') {
+  resume();
+  window.addEventListener('pagehide', () => { if (held) session.set(KEY_TOKEN, held); });
+  /* Back from the back-forward cache, the page kept its memory: take the handover out again. */
+  window.addEventListener('pageshow', (e) => { if (e.persisted) session.drop(KEY_TOKEN); });
+}
+
+export const getToken = () => held;
+export const isOwner = () => !framed() && Boolean(held);
+export const lock = () => { held = ''; session.drop(KEY_TOKEN); store.drop(KEY_TOKEN); };
 
 export class GitHubError extends Error {
   constructor(message, status) { super(message); this.status = status; }
@@ -66,7 +88,8 @@ export async function unlock(token) {
   if (!repo.permissions || !repo.permissions.push) {
     throw new GitHubError('This token can read the repository but not change it. Set Contents to “Read and write”.', 403);
   }
-  if (!session.set(KEY_TOKEN, token)) throw new GitHubError('This browser won’t let the site keep the token for this tab. Allow it to store data, then try again.', 0);
+  held = token;
+  session.drop(KEY_TOKEN);
   store.drop(KEY_TOKEN);
   return repo.default_branch;
 }
