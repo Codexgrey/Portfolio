@@ -92,7 +92,7 @@ scripts/              build-posts.js
 
 ## Design
 
-Hubot Sans for headings, Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for code, all served from the site itself. One accent colour, green `#59b256`. The light and dark themes follow your device. The theme button switches to light or dark and remembers it, and a third press goes back to following the device.
+Hubot Sans for headings, Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for code, all served from the site itself. One accent colour, green `#59b256`. The light and dark themes follow your device. The theme button switches to the other theme and remembers it, and the next press goes back to following the device.
 
 ## `yarn employ`
 

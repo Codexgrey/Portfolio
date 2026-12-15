@@ -19,18 +19,20 @@ export const Ext = ({ href: to, className, children }) => (
 );
 
 const HERO = { light: '#0f1a14', dark: '#13221a' };
-/* A theme chosen with the button; public/theme.js applies it before the page paints. */
-const KEY_THEME = 'pf-theme';
+/* A theme chosen with the button; public/theme.js applies it before the page paints.
+   Older buttons saved the theme under pf-theme, often the device's own; theme.js wipes that,
+   so everyone starts from their device's theme again. */
+const KEY_THEME = 'pf-theme-choice';
 
 const deviceTheme = () => (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 /* 'light' or 'dark' when chosen with the button, 'auto' while following the device. */
 const savedMode = () => { const t = store.get(KEY_THEME); return t === 'light' || t === 'dark' ? t : 'auto'; };
 
-/* Where a press goes. Following the device, it goes to the other theme, so the first press
-   always changes what you see; then to the device's own theme; then back to following the device. */
+/* Where a press goes: every press switches to the theme not shown. Landing on the device's
+   theme means following the device again, so the button goes between the two. */
 export function nextMode(mode, device) {
-  if (mode === 'auto') return device === 'dark' ? 'light' : 'dark';
-  return mode === device ? 'auto' : device;
+  const other = (mode === 'auto' ? device : mode) === 'dark' ? 'light' : 'dark';
+  return other === device ? 'auto' : other;
 }
 
 function ThemeToggle() {

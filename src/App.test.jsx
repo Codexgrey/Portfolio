@@ -119,11 +119,11 @@ describe('the theme button', () => {
   }));
   afterEach(() => { vi.unstubAllGlobals(); });
   const button = () => screen.getByRole('button', { name: /^Theme/ });
-  const saved = () => JSON.parse(localStorage.getItem('pf-theme'));
+  const saved = () => JSON.parse(localStorage.getItem('pf-theme-choice'));
   const attr = () => document.documentElement.getAttribute('data-theme');
 
   test.each([['light', 'dark'], ['dark', 'light']])(
-    'on a %s device it goes to %s, then the device’s theme, then back to following the device',
+    'on a %s device it goes to %s, then back to following the device',
     (mine, other) => {
       device(mine === 'dark');
       at('');
@@ -132,11 +132,7 @@ describe('the theme button', () => {
 
       fireEvent.click(button());
       expect([attr(), saved()]).toEqual([other, other]);
-      expect(button().getAttribute('aria-label')).toBe(`Theme: ${other}. Switch to ${mine}`);
-
-      fireEvent.click(button());
-      expect([attr(), saved()]).toEqual([mine, mine]);
-      expect(button().getAttribute('aria-label')).toBe(`Theme: ${mine}. Switch back to following your device`);
+      expect(button().getAttribute('aria-label')).toBe(`Theme: ${other}. Switch back to following your device`);
 
       fireEvent.click(button());
       expect([attr(), saved()]).toEqual([null, null]);
@@ -146,16 +142,25 @@ describe('the theme button', () => {
 
   test('a theme chosen on an earlier visit is shown as chosen', () => {
     device(false);
-    localStorage.setItem('pf-theme', JSON.stringify('dark'));
+    localStorage.setItem('pf-theme-choice', JSON.stringify('dark'));
     at('');
-    expect(button().getAttribute('aria-label')).toBe('Theme: dark. Switch to light');
+    expect(button().getAttribute('aria-label')).toBe('Theme: dark. Switch back to following your device');
+  });
+
+  test('a theme the older buttons saved is not used', () => {
+    device(false);
+    localStorage.setItem('pf-theme', JSON.stringify('light'));
+    at('');
+    expect(button().getAttribute('aria-label')).toBe('Theme follows your device. Switch to dark');
   });
 });
 
+/* Every press shows the other theme. The last two rows: a theme chosen when the device was
+   the other way round, which the device has since switched to. */
 test.each([
   ['auto', 'light', 'dark'], ['auto', 'dark', 'light'],
-  ['dark', 'light', 'light'], ['light', 'dark', 'dark'],
-  ['light', 'light', 'auto'], ['dark', 'dark', 'auto'],
+  ['dark', 'light', 'auto'], ['light', 'dark', 'auto'],
+  ['dark', 'dark', 'light'], ['light', 'light', 'dark'],
 ])('the theme button goes from %s on a %s device to %s', (mode, dev, next) => {
   expect(nextMode(mode, dev)).toBe(next);
 });
