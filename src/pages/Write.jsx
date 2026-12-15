@@ -6,7 +6,7 @@ import { store, today } from '../lib/util';
 import { setFlash } from '../lib/flash';
 import { addPending, slugTaken } from '../lib/posts';
 import { draftImages, prepImage, saveImage, pruneImages } from '../lib/images';
-import { OWNER, REPO, getToken, unlock, lock, commit, exists, postFiles, GitHubError } from '../lib/github';
+import { OWNER, REPO, framed, getToken, unlock, lock, commit, exists, postFiles, GitHubError } from '../lib/github';
 import { Crumbs } from '../components/Layout';
 import { Field, describe, useChecks } from '../components/Forms';
 
@@ -226,5 +226,17 @@ export default function Write() {
     if (el) el.focus();
     unlocked.current = null;
   });
+  if (framed()) return <Framed />;
   return getToken() ? <Editor onLock={() => refresh(false)} /> : <Locked onUnlock={() => refresh(true)} />;
+}
+
+function Framed() {
+  return (
+    <>
+      <Head lede="Writing is turned off while this site is shown inside another page." />
+      <section className="band surface"><div className="in">
+        <p>Open <a href={window.location.href} target="_top" rel="noopener">this page on its own</a> to write.</p>
+      </div></section>
+    </>
+  );
 }

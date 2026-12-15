@@ -74,3 +74,49 @@ test('slugify', () => {
   expect(slugify('The CI workflow: behind *my* Flask service!')).toBe('the-ci-workflow-behind-my-flask-service');
   expect(slugify('***')).toBe('post');
 });
+
+/* Posts are rendered with innerHTML, so nothing a post says may become script, a handler or a
+   dangerous address. Each payload is rendered into a real DOM and the result inspected. */
+describe('md cannot be used for XSS', () => {
+  const payloads = [
+    '<script>alert(1)</script>',
+    '<img src=x onerror=alert(1)>',
+    '<svg onload=alert(1)>',
+    '<iframe src="javascript:alert(1)"></iframe>',
+    '[x](javascript:alert(1))',
+    '[x](JaVaScRiPt:alert(1))',
+    '[x](data:text/html,<script>alert(1)</script>)',
+    '[x](https://a.com/"onmouseover="alert(1))',
+    '[x](#a"onclick="alert(1))',
+    '[<img src=x onerror=alert(1)>](https://a.com)',
+    '*a [x](https://a.com/*) b*',
+    '**[x](https://a.com/**)** and ==[y](https://b.com/==)==',
+    '"[x](https://a.com/)" and \'it\'s\'',
+    '![x" onerror="alert(1)](posts/a/1.png)',
+    '![x](https://a.com/x.png"onerror="alert(1))',
+    '![x](posts/a/1.png =1x1 "cap" onerror="alert(1)")',
+    '![x](javascript:alert(1))',
+    '![x](data:image/svg+xml,<svg onload=alert(1)>)',
+    '## <img src=x onerror=alert(1)>',
+    '> <svg onload=alert(1)>',
+    '- <a href="javascript:alert(1)">x</a>',
+    '```\n</code></pre><script>alert(1)</script>\n```',
+    '```js"><script>alert(1)</script>\nx\n```',
+    '`</code><script>alert(1)</script>`',
+    'a \uE0000\uE000 `<b>`',
+  ];
+
+  test.each(payloads)('%s', (payload) => {
+    const box = document.createElement('div');
+    box.innerHTML = md(payload, { base: '/P' });
+    expect(box.querySelectorAll('script, iframe, object, embed, svg, style, link, meta, form, input')).toHaveLength(0);
+    for (const el of box.querySelectorAll('*')) {
+      for (const { name, value } of el.attributes) {
+        expect(name).not.toMatch(/^on/i);
+        expect(['href', 'src', 'alt', 'id', 'class', 'rel', 'width', 'height', 'loading', 'decoding', 'type', 'tabindex', 'data-copy']).toContain(name);
+        if (name === 'href') expect(value).toMatch(/^(https?:|mailto:|#[a-z0-9-]+$)/i);
+        if (name === 'src') expect(value).toMatch(/^(\/P\/posts\/|https:\/\/)/);
+      }
+    }
+  });
+});

@@ -19,7 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # The push token is not left in .git/config, so install and test scripts can't read it.
+      # Only the publish step gets it.
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v6
         with:
@@ -41,7 +45,7 @@ jobs:
 
       - name: Publish to gh-pages
         run: |
-          npx gh-pages --dist build --nojekyll --message "Deploy ${GITHUB_SHA::7}" \
+          npx gh-pages --dist build --nojekyll --silent --message "Deploy ${GITHUB_SHA::7}" \
             --user "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>" \
             --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
         env:

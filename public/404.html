@@ -15,7 +15,7 @@
       var m = location.pathname.match(/^\/portfolio(\/.*)?$/i);
       if (!m) return;
       var rest = (m[1] || '').replace(/^\/+|\/+$/g, '').replace(/\.html?$/i, '');
-      location.replace('/Portfolio/' + (rest ? '#' + rest : '') + location.search);
+      location.replace('/Portfolio/' + location.search + (rest ? '#' + rest : ''));
     })();
   </script>
   <style>

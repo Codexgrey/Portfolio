@@ -9,8 +9,13 @@ export const REPO = 'Portfolio';
 const API = 'https://api.github.com';
 const KEY_TOKEN = 'pf-gh-token';
 
+/* GitHub Pages can't send a header that stops other sites from showing this one in a frame, so
+   the owner's controls refuse to appear inside one: nobody can lay a decoy over them to steer a
+   click onto Publish or Delete. */
+export const framed = () => { try { return window.self !== window.top; } catch (e) { return true; } };
+
 export const getToken = () => store.get(KEY_TOKEN) || '';
-export const isOwner = () => Boolean(getToken());
+export const isOwner = () => !framed() && Boolean(getToken());
 export const lock = () => store.drop(KEY_TOKEN);
 
 export class GitHubError extends Error {
