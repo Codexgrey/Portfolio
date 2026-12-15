@@ -119,39 +119,62 @@ describe('the theme button', () => {
   }));
   afterEach(() => { vi.unstubAllGlobals(); });
   const button = () => screen.getByRole('button', { name: /^Theme/ });
-  const saved = () => JSON.parse(localStorage.getItem('pf-theme-choice'));
   const attr = () => document.documentElement.getAttribute('data-theme');
+  const stored = () => localStorage.length + sessionStorage.length;
+  /* What a reload leaves: storage as it was, and a new page with no theme on it. */
+  const reload = (view, hash = '') => {
+    view.unmount();
+    document.documentElement.removeAttribute('data-theme');
+    return at(hash);
+  };
 
   test.each([['light', 'dark'], ['dark', 'light']])(
-    'on a %s device it goes to %s, then back to following the device',
+    'on a %s device it goes to %s, then back to following the device, saving nothing',
     (mine, other) => {
       device(mine === 'dark');
       at('');
       expect(button().getAttribute('aria-label')).toBe(`Theme follows your device. Switch to ${other}`);
-      expect([attr(), saved()]).toEqual([null, null]);
+      expect(attr()).toBe(null);
 
       fireEvent.click(button());
-      expect([attr(), saved()]).toEqual([other, other]);
+      expect(attr()).toBe(other);
       expect(button().getAttribute('aria-label')).toBe(`Theme: ${other}. Switch back to following your device`);
 
       fireEvent.click(button());
-      expect([attr(), saved()]).toEqual([null, null]);
+      expect(attr()).toBe(null);
       expect(button().getAttribute('aria-label')).toBe(`Theme follows your device. Switch to ${other}`);
+      expect(stored()).toBe(0);
     },
   );
 
-  test('a theme chosen on an earlier visit is shown as chosen', () => {
+  test('a reload goes back to the device’s theme, even after switching to the other one', () => {
     device(false);
-    localStorage.setItem('pf-theme-choice', JSON.stringify('dark'));
-    at('');
+    const view = at('');
+    fireEvent.click(button());
+    expect(attr()).toBe('dark');
+    expect(stored()).toBe(0);
+
+    reload(view);
+    expect(attr()).toBe(null);
+    expect(button().getAttribute('aria-label')).toBe('Theme follows your device. Switch to dark');
+  });
+
+  test('the other theme stays while moving between pages', () => {
+    device(false);
+    const view = at('');
+    fireEvent.click(button());
+    view.unmount();
+    at('#work');
+    expect(attr()).toBe('dark');
     expect(button().getAttribute('aria-label')).toBe('Theme: dark. Switch back to following your device');
   });
 
-  test('a theme the older buttons saved is not used', () => {
+  test('a theme the older buttons saved is wiped and not used', () => {
     device(false);
-    localStorage.setItem('pf-theme', JSON.stringify('light'));
+    localStorage.setItem('pf-theme', JSON.stringify('dark'));
     at('');
     expect(button().getAttribute('aria-label')).toBe('Theme follows your device. Switch to dark');
+    expect(localStorage.getItem('pf-theme')).toBe(null);
   });
 });
 
