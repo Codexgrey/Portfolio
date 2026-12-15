@@ -1,10 +1,16 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
+import site from './content/site';
+import { parse } from './lib/router';
+import { findPost } from './lib/posts';
 
 function at(hash) {
   window.location.hash = hash;
   return render(<App />);
 }
+
+/* How a link is written in a "now" text in site.js: [text](address). */
+const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 test('the home page leads with the name and the role', () => {
   at('');
@@ -12,9 +18,29 @@ test('the home page leads with the name and the role', () => {
   expect(document.title).toBe('Codexgrey');
 });
 
-test('Now says what is being built', () => {
+/* These two read the Now list from site.js, so its texts can change without changing a test. */
+test('Now shows each line from site.js after the local time, with its links', () => {
   at('');
-  expect(screen.getByText(/My capstone project, course 15 of the/)).toBeTruthy();
+  const rows = [...document.querySelectorAll('#now-h + dl > div')];
+  expect(rows.map((r) => r.querySelector('dt').textContent)).toEqual(['Local time', ...site.now.map((n) => n.label)]);
+  site.now.forEach((n, i) => {
+    const dd = rows[i + 1].querySelector('dd');
+    expect(dd.textContent, n.label).toBe(n.text.replace(LINK, '$1'));
+    const links = [...dd.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href'), a.classList.contains('ext')]);
+    expect(links, n.label).toEqual([...n.text.matchAll(LINK)].map(([, text, to]) => [text, to, !to.startsWith('#')]));
+  });
+});
+
+test('each Now line has a label and a text, and every link in it goes somewhere', () => {
+  expect(site.now.length).toBeGreaterThan(0);
+  site.now.forEach((n) => {
+    expect(n.label.trim(), 'a label').not.toBe('');
+    expect(n.text.trim(), n.label).not.toBe('');
+    for (const [, text, to] of n.text.matchAll(LINK)) {
+      if (to.startsWith('#')) expect(parse(to, findPost).name, `${n.label}: [${text}](${to}) is not a page of the site`).not.toBe('notFound');
+      else expect(to, `${n.label}: [${text}](${to}) must start with https://`).toMatch(/^https:\/\/[^\s"'<>]+$/);
+    }
+  });
 });
 
 test('visitors do not see the write button; the owner does', () => {

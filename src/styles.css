@@ -101,7 +101,7 @@ dl.kv>div{display:contents}
 dl.kv dt,dl.kv dd{padding:14px 0;border-top:1px solid var(--line)}
 dl.kv dt{font:400 var(--small)/1.6 var(--mono);color:var(--muted);padding-top:16px}
 dl.kv dd{margin:0;text-wrap:pretty}
-dl.kv .nw{white-space:nowrap}
+dl.kv dd a:not(.ext){white-space:nowrap}
 dl.kv dd a{padding:11px 0}
 dl.kv .time{font:700 var(--base)/1 var(--mono);font-variant-numeric:tabular-nums}
 dl.kv .tz{color:var(--muted)}
