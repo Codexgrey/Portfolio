@@ -25,9 +25,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # Always the newest Node 22: the runner's cached copy can be older than Vitest and
+      # jsdom accept (22.22.2 or later).
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          check-latest: true
           cache: yarn
 
       - name: Install
