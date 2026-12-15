@@ -1,5 +1,5 @@
 {
-  "name": "portfolio",
+  "name": "new",
   "version": "0.1.0",
   "homepage": "https://Codexgrey.github.io/Portfolio",
   "private": true,
@@ -8,21 +8,19 @@
     "@testing-library/jest-dom": "^5.11.4",
     "@testing-library/react": "^11.1.0",
     "@testing-library/user-event": "^12.1.10",
+    "css-loader": "^6.6.0",
     "gh-pages": "^6.3.0",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-scripts": "^5.0.1"
+    "react-scripts": "^5.0.1",
+    "web-vitals": "^1.0.1"
   },
   "scripts": {
-    "prestart": "node scripts/build-posts.js",
-    "start": "react-scripts start",
-    "prebuild": "node scripts/build-posts.js",
-    "build": "react-scripts build",
-    "pretest": "node scripts/build-posts.js",
-    "test": "react-scripts test",
-    "posts": "node scripts/build-posts.js",
     "predeploy": "yarn build",
     "deploy": "gh-pages -d build",
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {

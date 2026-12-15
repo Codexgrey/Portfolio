@@ -22,6 +22,3 @@ CLAUDE.md
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# compiled from content/posts by scripts/build-posts.js
-/src/generated
