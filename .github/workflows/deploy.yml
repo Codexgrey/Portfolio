@@ -43,10 +43,13 @@ jobs:
         env:
           CI: true
 
+      # The deploy commit is signed as GitHub's Actions bot. Set through git config: gh-pages'
+      # --user option can't parse the bot's address, which has [bot] in it.
       - name: Publish to gh-pages
         run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           npx gh-pages --dist build --nojekyll --silent --message "Deploy ${GITHUB_SHA::7}" \
-            --user "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>" \
             --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
