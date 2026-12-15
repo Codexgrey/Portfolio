@@ -18,8 +18,19 @@ window.CONTENT = {
 
   now: [
     "Building CI/CD pipelines with GitHub Actions and Tekton, and writing up what I learn here.",
-    "Open to remote DevOps and software engineering roles.",
+    "Open to DevOps and software engineering roles.",
     "B.Eng. Computer Engineering, Cyprus International University, 2022 to 2026, High Honours.",
+  ],
+
+  /* Skills for the About page, top layer of the stack drawing first:
+     the label, the items, and the one word printed on that layer of the drawing. */
+  skills: [
+    ["pipelines & containers", "GitHub Actions, Tekton, Docker, gunicorn", "pipelines"],
+    ["testing & quality", "Playwright, Selenium, Behave, nose, factory-boy, flake8", "testing"],
+    ["frameworks", "FastAPI, Django, Flask, Node.js, Next.js, React", "frameworks"],
+    ["languages & scripting", "Python, TypeScript, JavaScript, Bash, PowerShell, Java, C#, C++", "languages"],
+    ["data", "PostgreSQL, SQLAlchemy, Prisma, Drizzle", "data"],
+    ["cloud & hosting", "AWS (Lambda, EC2, EBS, S3), Azure, Vercel, Netlify, GitHub Pages", "cloud"],
   ],
 
   stack: [
@@ -201,6 +212,8 @@ In SecurityCheckSample it went much further, from \`node:18.20.8\` straight to \
 ## The workflow
 
 Every push and pull request to \`main\` runs one job inside a \`python:3.9-slim\` container. Running in the same image the service ships in means the tests see the same Python and the same system libraries.
+
+![Diagram of the CI workflow: a push or pull request to main starts one job called build, on ubuntu-latest inside a python:3.9-slim container, which runs four steps in order: checkout, install dependencies, lint with flake8, and run the unit tests with nose.](../img/posts/ci-workflow.svg =760x640 "The workflow’s one job and its four steps, drawn from ci.yml. A screenshot of a real run could go here instead.")
 
 \`\`\`yaml
 jobs:
@@ -436,11 +449,4 @@ They read as plain sentences in sprint planning, and the same sentences can late
 - A field for the estimate, since sprint planning needs one for every story.`,
     },
   ],
-
-  /* Commits per day by Collins in his public repositories, 15 Dec 2025 to 14 Dec 2026,
-     read from git log (author date). The built site regenerates this in the deploy workflow. */
-  activity: {
-    from: "2025-12-15", to: "2026-12-14",
-    days: {"2026-03-10":[["capstone_RAG",1]],"2026-03-11":[["capstone_RAG",3]],"2026-03-16":[["capstone_RAG",2]],"2026-03-24":[["NASA-Search",6],["Portfolio",1]],"2026-03-25":[["Portfolio",9]],"2026-03-26":[["Portfolio",4]],"2026-03-27":[["capstone_RAG",1]],"2026-04-14":[["Portfolio",1]],"2026-04-20":[["capstone_RAG",13]],"2026-04-21":[["capstone_RAG",3]],"2026-04-27":[["Portfolio",1]],"2026-04-29":[["capstone_RAG",3]],"2026-05-02":[["Portfolio",1]],"2026-05-04":[["capstone_RAG",3]],"2026-05-05":[["capstone_RAG",3]],"2026-05-07":[["capstone_RAG",2]],"2026-05-08":[["capstone_RAG",2]],"2026-05-12":[["capstone_RAG",2]],"2026-05-23":[["Portfolio",1]],"2026-06-12":[["capstone_RAG",9]],"2026-06-15":[["capstone_RAG",4]],"2026-06-16":[["capstone_RAG",6]],"2026-06-17":[["Portfolio",1]],"2026-06-21":[["threads_for_Agents",6]],"2026-06-22":[["Portfolio",1],["threads_for_Agents",2]],"2026-07-09":[["Portfolio",1]],"2026-07-23":[["Codexgrey",1]],"2026-07-24":[["Codexgrey",11],["Portfolio",12]],"2026-07-25":[["Portfolio",3]],"2026-07-27":[["Portfolio",2]],"2026-08-10":[["Portfolio",2]],"2026-08-13":[["Portfolio",1]],"2026-08-19":[["Portfolio",1]],"2026-08-21":[["Portfolio",3]],"2026-08-24":[["agile-final-project",2]],"2026-08-25":[["Portfolio",2]],"2026-09-08":[["Centralized-repository-shipping_calculations",4],["github-final-project",15],["gkpbt-css-circle",2],["LogisticsShippingRates",7],["mcino-Introduction-to-Git-and-GitHub",1]],"2026-10-10":[["oaqjp-final-project-emb-ai",10]],"2026-10-11":[["Portfolio",2]],"2026-11-13":[["tdd-bdd-final-project",1]],"2026-11-17":[["wtecc-CICD_PracticeCode",2]],"2026-11-20":[["ci-cd-final-project",1]],"2026-12-01":[["fgxgm-SecurityCheckSample",3],["graphy_server",3]]},
-  },
 };

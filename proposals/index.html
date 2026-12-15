@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portfolio redesign: Proposal C, amended</title>
-<meta name="claude:search" content="The final, amended portfolio redesign proposal (C, big type) for a DevOps and software engineer, ready for a go-ahead. Shows the name 25% smaller before and after, a home button written as a path (house/Codexgrey), a live Nicosia clock in the header, a Now section, uniform three-up project grids, a jump from Send me a message to Get in touch, seven draft blog posts written from the course repositories since August, and new imagery: a commit heatmap from real git history, path breadcrumbs, a tree-style footer and a neofetch-style stack panel. Includes checks, contrast ratios and earlier rounds A, B and C.">
+<meta name="claude:search" content="The third round of the portfolio redesign proposal (C, big type) for a DevOps and software engineer, ready for a go-ahead. Answers who can publish posts (only the owner, with a GitHub token), shows the name another 35% smaller before and after, the Now section as a list, the commit heatmap removed, a Skills section in the style of jamin.sh beside a drawn stack of layers, 'remote' removed from the job line, and pictures in blog posts. Includes checks, contrast ratios and earlier rounds A, B and C.">
 <meta name="theme-color" content="#f6f8f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0f0e'/%3E%3Cpath d='M7 15l9-7.5 9 7.5M10 13v11h12V13' stroke='%2359b256' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,11 +50,13 @@ td a{display:inline-block;padding:11px 0;margin:-11px 0}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;outline:1px solid var(--line)}
 code{font-family:var(--mono);font-size:.92em}
 ul.plain{margin:0 0 16px;padding-left:1.2em}ul.plain li{margin:6px 0}
-.earlier{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin:16px 0 0}
+.earlier{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px;margin:16px 0 0}
 .earlier a{display:block;text-decoration:none;font-weight:700}
 .earlier a span{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--accent-text)}
 .earlier img{display:block;width:100%;height:auto;aspect-ratio:1570/750;border-radius:6px}
 .foot{padding:40px 0 80px}
+.answer{max-width:66ch}
+.answer p:first-child{font-size:1.25rem;line-height:1.5}
 .foot a{font-weight:700}
 @media (prefers-reduced-motion:no-preference){.open{transition:background-color .15s ease}}
 </style>
@@ -62,78 +64,74 @@ ul.plain{margin:0 0 16px;padding-left:1.2em}ul.plain li{margin:6px 0}
 <body>
 <div class="wrap">
 <header>
-  <h1>Proposal C, with your changes</h1>
-  <p class="lede">Every alteration you asked for is in the prototype. Open it, try it on your phone too, and when you’re happy, give me the go-ahead and I’ll build it into the React app.</p>
-  <a class="open" href="c/index.html">Open the amended proposal</a>
+  <h1>Proposal C, with this round’s changes</h1>
+  <p class="lede">Everything from your last message is in the prototype, and your question about the Write button is answered first. Open it, try it on your phone too, and when you’re happy, give me the go-ahead and I’ll build it into the React app.</p>
+  <a class="open" href="c/index.html">Open the proposal</a>
 </header>
 </div>
 
-<section class="band s" aria-labelledby="name-h"><div class="wrap">
-  <h2 id="name-h">The name, 25% smaller</h2>
-  <p>From 140px to 105px on a desktop, and from 42px to 31px on a phone. The whole first band now fits in a 1440×900 screen, pipeline, command and caption included.</p>
-  <figure><img src="img/name-size.jpg" width="2440" height="1607" alt="Two versions of the home page's first screen side by side. Before: the name Collins Ovuakporaye at 140 pixels fills most of the band. After: the name at 105 pixels, with the new header showing a house icon and /Codexgrey on the left and Nicosia's local time in the middle. Below them, the same pair on a phone, where the header shows the house icon and /."></figure>
+<section class="band s" aria-labelledby="who-h"><div class="wrap">
+  <h2 id="who-h">Only you can publish</h2>
+  <div class="answer">
+    <p>Yes, the Write button is yours alone. Visitors never see it, and if someone types the address of the write page, they get a lock screen instead of the form.</p>
+    <p>On the built site, publishing is a commit to your repository, made with a GitHub token that only you hold: a fine-grained token limited to the portfolio repository, allowed to change its contents and nothing else. The write page asks for it once and keeps it in your browser. Hiding the button keeps the page tidy; the token is what keeps everyone else out, because without it there is nothing to publish with.</p>
+    <p>The prototype has no token step. On the Writing page, “Unlock writing in this browser” stands in for it so you can try the tools, and the bottom of the write page locks it again.</p>
+  </div>
+  <a class="see" href="c/index.html#blog">See the Writing page as a visitor</a>
 </div></section>
 
-<section class="band" aria-labelledby="what-h"><div class="wrap">
+<section class="band" aria-labelledby="name-h"><div class="wrap">
+  <h2 id="name-h">The name, another 35% smaller</h2>
+  <p>From 105px to 68px on a desktop, and from 31px to 20px on a phone. On a phone that is close to the size of the line under it, so I took that line from 19px to 17px to keep the name the larger of the two. If the name now feels too small on phones, I can hold it at 26px there and keep 68px on desktop.</p>
+  <figure><img src="img/name-size.jpg" width="2400" height="1647" alt="The first screen of the home page from the last round beside this round. On desktop the name Collins Ovuakporaye goes from 105 pixels on two lines to 68 pixels on one line, with the role, the pipeline and its command below. On a phone it goes from 31 pixels on two lines to 20 pixels on one line."></figure>
+</div></section>
+
+<section class="band s" aria-labelledby="what-h"><div class="wrap">
   <h2 id="what-h">What changed</h2>
   <ul class="changes">
     <li>
-      <h3>A home button written as a path</h3>
-      <p>A house icon and <code>/Codexgrey</code> on desktop, and <code>/.</code> below 720px. The house stands in for <code>~</code>, so it reads like a folder in a shell. The breadcrumbs and the footer use the same path.</p>
-      <a class="see" href="c/index.html#project-ci-cd-pipeline">See the breadcrumb on a project</a>
-    </li>
-    <li>
-      <h3>Local time in the header</h3>
-      <p>Centred between the home button and Work on desktop, as “Nicosia 23:45”, updating live. Below 720px it moves into the Now section only, where it also says how far ahead of the visitor’s own clock you are.</p>
-    </li>
-    <li>
-      <h3>The Now section</h3>
-      <p>Ported from B, in your order: local time, building, looking for, studied. “Building” names the IBM DevOps and Software Engineering course and links to it.</p>
+      <h3>Now is a list again</h3>
+      <p>As in B: the label on the left, the line on the right and a rule between rows, stacked on phones. The order is the same: local time, building, looking for, studied.</p>
       <a class="see" href="c/index.html#home">See it on the home page</a>
     </li>
     <li>
-      <h3>Three per row, one title size</h3>
-      <p>Selected work shows six projects, three per row on desktop, with every title the same size and weight. The Work page does the same for Operations and automation, and for Applications and Earlier so the page stays consistent.</p>
-      <a class="see" href="c/index.html#projects">See the Work page</a>
+      <h3>The commit history is gone</h3>
+      <p>The heatmap is off the home page, and its data is out of the content file, so there is nothing left to keep up to date.</p>
     </li>
     <li>
-      <h3>“Send me a message” lands on Get in touch</h3>
-      <p>It now goes to <code>#contact</code>: the about page, opened at Get in touch, with keyboard focus placed there too, so keyboard and screen reader users land in the same spot. The “Get in touch” link in Now does the same.</p>
-      <a class="see" href="c/index.html#contact">Try the jump</a>
+      <h3>Stack is now Skills</h3>
+      <p>Six groups, listed the way jamin.sh does it: a small lowercase label over a plain line of names, one group under the other. The ASCII house, “collins@nicosia”, the Uptime line and the colour swatches are gone.</p>
+      <a class="see" href="c/index.html#about">See it on the about page</a>
     </li>
     <li>
-      <h3>Seven posts from your course work</h3>
-      <p>One for each piece of work since August, written from the commits and files in each repository and dated by its commits. The list is below.</p>
-      <a class="see" href="c/index.html#blog">Read the posts</a>
+      <h3>A drawing of the stack</h3>
+      <p>Beside the list, the same six groups drawn as the layers of a stack, with cloud at the bottom and pipelines on top. Pointing at or tapping a group lifts its layer and lights it green. It is drawn in code rather than generated, so it stays sharp at any size and weighs about 2 KB.</p>
+    </li>
+    <li>
+      <h3>“Remote” removed</h3>
+      <p>From the closing band, which now reads “Open to DevOps and software roles.”, from Get in touch and from the Now list. The line under the closing heading said “any time zone that overlaps”, which also meant remote, so it now reads “Based in Nicosia, Cyprus. I reply within a few days.”</p>
+    </li>
+    <li>
+      <h3>Pictures in posts</h3>
+      <p>The write page has an Add a picture field. Choose a PNG, JPEG or WebP, describe it for people who can’t see it, add a caption if you like, and it goes into the post where your cursor was. Pictures are resized to 1600px wide at most before they are kept. On the built site they are committed next to the post’s Markdown file.</p>
+      <a class="see" href="c/index.html#post-ci-workflow-for-a-flask-service">See a post with a picture</a>
     </li>
   </ul>
-  <figure><img src="img/c-work.jpg" width="1600" height="798" alt="Selected work on the home page: six projects in two rows of three, every title in the same size and weight, each with a one-line summary and the year and stack in monospace."></figure>
+  <figure><img src="img/c-now.jpg" width="1600" height="908" alt="The Now section as a list: Local time, 00:47 in Nicosia, UTC+2, 2 hours ahead of you; Building, CI/CD pipelines with GitHub Actions and Tekton through the IBM DevOps and Software Engineering course on Coursera; Looking for, DevOps and software engineering roles, Get in touch; Studied, B.Eng. Computer Engineering, Cyprus International University, 2022 to 2026, High Honours. A thin rule separates the rows."></figure>
+  <figure><img src="img/c-skills.jpg" width="1600" height="891" alt="The Skills section on the about page, in a dark band. On the left, six groups, each a small green or grey lowercase label over a line of names: pipelines and containers, testing and quality, frameworks, languages and scripting, data, cloud and hosting. On the right, six flat slabs stacked with small gaps, each labelled on its side, from pipelines at the top to cloud at the bottom. The languages slab is lifted and green because the pointer is on that group."></figure>
 </div></section>
 
-<section class="band s" aria-labelledby="img-h"><div class="wrap">
-  <h2 id="img-h">The imagery, and what each piece is for</h2>
-  <p>Each picture carries real information, so none of it is decoration you have to keep up by hand.</p>
-  <figure><img src="img/c-now.jpg" width="1600" height="1003" alt="The Now section: local time 23:49 in Nicosia, UTC+2, two hours ahead of you; Building; Looking for; Studied. Below it, a grid of small squares, one per day for a year, shaded green by the number of commits, with seven squares ringed. The line under it reads: 8 Sep 2026, 29 commits in github-final-project (15), LogisticsShippingRates (7) and three more."></figure>
-  <h3>A commit heatmap from your real history</h3>
-  <p>183 commits to 17 public repositories over the last 12 months, read from <code>git log</code> in each one. Days with a post are ringed, and pointing at or tapping a day lists the repositories it touched. Phones show the 20 weeks since 3 August, which is exactly the course period. On the built site a step in the deploy workflow regenerates the data, so it stays current without you touching it.</p>
+<section class="band" aria-labelledby="pics-h"><div class="wrap">
+  <h2 id="pics-h">Adding a picture, and the phone views</h2>
   <div class="two">
-    <div>
-      <figure><img src="img/c-stack.jpg" width="1600" height="721" alt="The Stack section on the about page in a dark band: a green ASCII drawing of a house with a tilde on its door, beside collins@nicosia and a list in monospace: Role, Uptime 5 years, Pipelines, Containers, Cloud, Scripting, Testing, Languages, Services, Data, Hosting, then a row of eight colour swatches."></figure>
-      <h3>The stack as a system readout</h3>
-      <p>On the about page the stack list becomes a <code>neofetch</code> screen: an ASCII house for the logo, “Uptime: 5 years, shipping since 2021”, and the site’s own colour tokens as the swatch row, where neofetch shows a terminal’s colours.</p>
-    </div>
-    <div>
-      <figure><img src="img/c-phones.jpg" width="1600" height="826" alt="Four phone screens in dark mode: the home page with the house and /. button; the Now section with a 20-week heatmap; a post page whose breadcrumb reads house, /., writing, an-emotion-detector-behind-a-flask-endpoint.md; and the footer drawn as a directory tree with work/, writing/, about/, github, linkedin and résumé.pdf."></figure>
-      <h3>The site as a folder</h3>
-      <p>Breadcrumbs read as paths, ending in the post’s Markdown file name, which is the real file the blog commits. The footer is the site map drawn as a <code>tree</code>, with every line a link.</p>
-    </div>
+    <figure><img src="img/c-write.jpg" width="1200" height="1307" alt="The write form: the Post field with Markdown in it, then Add a picture with a chosen file, then a grey panel with a thumbnail of the picture, a Describe the picture field filled in, an optional caption, and Insert picture and Cancel buttons. Publish post and Preview sit below."><figcaption>The picture waits in the grey panel until it has a description, then goes into the post as one line of Markdown.</figcaption></figure>
+    <figure><img src="img/c-phones.jpg" width="1673" height="880" alt="Four phone screens in dark mode: the Now list with labels above each line; Skills with the stack drawing above the list; a post with a diagram of the CI workflow and its caption; and the write page's lock screen, which says only the owner of this site can publish here, with an Unlock writing in this browser button."><figcaption>On phones, the drawing sits above the list. The example diagram was drawn tall, so its text stays readable on a phone.</figcaption></figure>
   </div>
-  <p>Kept from before: the pipeline in the first band, where each stage shows the command it runs, and the 404 page drawn as a pipeline that fails at <code>serve</code>.</p>
 </div></section>
 
-<section class="band" aria-labelledby="posts-h"><div class="wrap">
+<section class="band s" aria-labelledby="posts-h"><div class="wrap">
   <h2 id="posts-h">The posts</h2>
-  <p>Drafts in your voice, for you to edit. Two of them point out bugs in your own code that I checked by running it: the emotion detector crashes with a 500 when Watson rejects the text, because <code>max()</code> cannot compare <code>None</code> scores, and the interest script’s shebang starts with a space, so the kernel ignores it.</p>
+  <p>The seven drafts are unchanged, except that the CI workflow post now opens with a diagram of the job and its steps, to show a picture in place. Two of them describe bugs in your own code that I checked by running it: the emotion detector crashes with a 500 when Watson rejects the text, because <code>max()</code> cannot compare <code>None</code> scores, and the interest script’s shebang starts with a space, so the kernel ignores it.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="The seven draft posts">
   <table>
     <thead><tr><th scope="col" class="nw">Date</th><th scope="col">Post</th><th scope="col">Written from</th></tr></thead>
@@ -143,33 +141,37 @@ ul.plain{margin:0 0 16px;padding-left:1.2em}ul.plain li{margin:6px 0}
       <tr><td class="nw">10 Oct 2026</td><td><a href="c/index.html#post-an-emotion-detector-behind-a-flask-endpoint">An emotion detector behind a Flask endpoint</a></td><td>oaqjp-final-project-emb-ai</td></tr>
       <tr><td class="nw">13 Nov 2026</td><td><a href="c/index.html#post-writing-the-tests-first">Writing the tests first for a product catalog API</a></td><td>tdd-bdd-final-project, re-dated to its commit</td></tr>
       <tr><td class="nw">17 Nov 2026</td><td><a href="c/index.html#post-my-first-github-actions-workflow">My first GitHub Actions workflow, and the commit that broke it</a></td><td>wtecc-CICD_PracticeCode</td></tr>
-      <tr><td class="nw">20 Nov 2026</td><td><a href="c/index.html#post-ci-workflow-for-a-flask-service">The CI workflow behind my Flask counter service</a></td><td>ci-cd-final-project</td></tr>
+      <tr><td class="nw">20 Nov 2026</td><td><a href="c/index.html#post-ci-workflow-for-a-flask-service">The CI workflow behind my Flask counter service</a></td><td>ci-cd-final-project, with the diagram</td></tr>
       <tr><td class="nw">1 Dec 2026</td><td><a href="c/index.html#post-letting-snyk-pick-the-base-image">Letting Snyk pick the base image</a></td><td>graphy_server, fgxgm-SecurityCheckSample</td></tr>
     </tbody>
   </table>
   </div>
-  <ul class="plain">
-    <li>Added: the emotion detector as a project under Applications, so its post has a project page to link to.</li>
-    <li>Dropped: the sample post about EBS snapshots. Its date was made up for the proposal and the work is from 2022, so it didn’t belong in a list dated by commits. The automation scripts stay on the Work page.</li>
-  </ul>
 </div></section>
 
-<section class="band s" aria-labelledby="checks-h"><div class="wrap">
+<section class="band" aria-labelledby="checks-h"><div class="wrap">
   <h2 id="checks-h">Checks, fonts and colour</h2>
   <div class="two">
     <div>
       <h3>Checked</h3>
-      <p>Eleven pages at 1440×900, 1024×1366, 480×812, 390×844 and 375×812, in light and dark: no sideways scroll, every tap target at least 44px apart from links inside sentences, every text pair at WCAG AA or better, no script errors. Writing, publishing and deleting a post, the contact form’s errors, the theme switch, the jump to Get in touch and the heatmap readout were each tested by script.</p>
+      <p>Eleven pages at 1440×900, 1024×1366, 480×812, 390×844 and 375×812, in light and dark, as a visitor and again as the owner for the Writing, write and post pages: no sideways scroll, every tap target at least 44px apart from links inside sentences, every text pair at WCAG AA or better, no script errors.</p>
+      <p>Tested by script: unlocking and locking, adding a picture (resized, described, inserted at the cursor, shown in the preview and in the post), publishing, deleting a post along with its pictures, the Skills hover, the contact form’s errors, the theme switch and the jump to Get in touch.</p>
       <h3>Fonts</h3>
-      <p>Hubot Sans, set wide, for the name and headings: GitHub’s own technical face, where your pipelines run. Atkinson Hyperlegible Next and Mono for reading and for the paths, clock and stack, designed by the Braille Institute to stay clear at small sizes. The built site self-hosts them and preloads the display face.</p>
+      <p>Hubot Sans, set wide, for the name and headings: GitHub’s own technical face, where your pipelines run. Atkinson Hyperlegible Next and Mono for reading and for the paths, clock and skill labels, designed by the Braille Institute to stay clear at small sizes. The built site self-hosts them and preloads the display face.</p>
     </div>
     <div>
-      <h3>Removed</h3>
+      <h3>Removed this round</h3>
+      <ul class="plain">
+        <li>The commit heatmap and its data.</li>
+        <li>The ASCII house, “collins@nicosia”, the Uptime line and the colour swatches.</li>
+        <li>“Remote” from the job line, in all three places.</li>
+        <li>The Write a post button, for everyone but you.</li>
+      </ul>
+      <h3>Removed in earlier rounds</h3>
       <ul class="plain">
         <li>Your photo and the yellow and black portrait.</li>
         <li>Project thumbnails, the Design section and the Dribbble data.</li>
         <li>Poppins, the gold toggle colour and the title that rotated forever.</li>
-        <li>From the first C: the two large “feature” titles, and the full name as the home button.</li>
+        <li>The two large “feature” titles, and the full name as the home button.</li>
       </ul>
     </div>
   </div>
@@ -183,32 +185,35 @@ ul.plain{margin:0 0 16px;padding-left:1.2em}ul.plain li{margin:6px 0}
       <tr><th scope="row">Green text</th><td class="nw">#2a7430, 5.1:1</td><td class="nw">#6fc36c, 9.0:1</td></tr>
       <tr><th scope="row">Field borders</th><td class="nw">#757f7b, 3.7:1</td><td class="nw">#66706c, 3.8:1</td></tr>
       <tr><th scope="row">Band text on #0f1a14 / #13221a</th><td class="nw">#e9f0ec, 15.4:1</td><td class="nw">#e9f0ec, 14.3:1</td></tr>
-      <tr><th scope="row">Band muted text</th><td class="nw">#a3b3aa, 8.1:1</td><td class="nw">#a3b3aa, 7.5:1</td></tr>
-      <tr><th scope="row">Green on the band (stack keys, logo)</th><td class="nw">#59b256, 6.7:1</td><td class="nw">#59b256, 6.2:1</td></tr>
+      <tr><th scope="row">Band muted text, skill labels</th><td class="nw">#a3b3aa, 8.1:1</td><td class="nw">#a3b3aa, 7.5:1</td></tr>
+      <tr><th scope="row">Green on the band (the label you point at)</th><td class="nw">#59b256, 6.7:1</td><td class="nw">#59b256, 6.2:1</td></tr>
+      <tr><th scope="row">Layer labels in the drawing, on #182a20</th><td class="nw">#a3b3aa, 6.9:1</td><td class="nw">#a3b3aa, 6.9:1</td></tr>
+      <tr><th scope="row">Label on the lit layer, on #4a9a47</th><td class="nw">#0b0d0c, 5.6:1</td><td class="nw">#0b0d0c, 5.6:1</td></tr>
       <tr><th scope="row">Near-black on green buttons</th><td class="nw">#0b0d0c, 7.4:1</td><td class="nw">#0b0d0c, 7.4:1</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="muted">#59b256 stays the one accent. The heatmap uses five steps of it; the same numbers are written out under the grid, so nothing depends on telling the shades apart.</p>
+  <p class="muted">#59b256 stays the one accent: the main button on each screen, the selected pipeline stage, the lit layer and the underline on the highlighted phrase.</p>
 </div></section>
 
-<section class="band" aria-labelledby="confirm-h"><div class="wrap">
+<section class="band s" aria-labelledby="confirm-h"><div class="wrap">
   <h2 id="confirm-h">Words to confirm before I build</h2>
   <ul class="plain">
     <li>The seven posts, above all the two that describe bugs. Keep, edit or drop each one.</li>
     <li>What to call the IBM program: course, certificate or specialization.</li>
-    <li>The emotion detector project text, and “Uptime: 5 years, shipping since 2021”.</li>
-    <li>The Now lines and “2022 to 2026, High Honours”.</li>
+    <li>The six skill groups: what is in each, and anything missing.</li>
+    <li>The name on phones: 20px as it is now, or held at 26px.</li>
   </ul>
 </div></section>
 
-<section class="band s" aria-labelledby="earlier-h"><div class="wrap">
+<section class="band" aria-labelledby="earlier-h"><div class="wrap">
   <h2 id="earlier-h">Earlier rounds</h2>
-  <p>The three first proposals and the inspiration audit, for reference.</p>
+  <p>The three first proposals, C as it was last round, and the inspiration audit, for reference.</p>
   <div class="earlier">
     <a href="a/index.html"><img src="img/a.jpg" width="1570" height="750" alt=""><span>A, plain text</span></a>
     <a href="b/index.html"><img src="img/b.jpg" width="1570" height="750" alt=""><span>B, operator console</span></a>
     <a href="c-before/index.html"><img src="img/c.jpg" width="1570" height="750" alt=""><span>C as first proposed</span></a>
+    <a href="c-round2/index.html"><img src="img/c2.jpg" width="1570" height="750" alt=""><span>C, last round</span></a>
   </div>
   <p class="foot">How the inspiration sites behave at each screen size, with screenshots and numbers: <a href="audit/index.html">read the inspiration audit</a>.</p>
 </div></section>

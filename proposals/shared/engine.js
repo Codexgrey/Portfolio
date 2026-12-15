@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var C = window.CONTENT;
-  var KEY_THEME = 'pf-theme', KEY_POSTS = 'pf-posts';
+  var KEY_THEME = 'pf-theme', KEY_POSTS = 'pf-posts', KEY_IMAGES = 'pf-images', KEY_OWNER = 'pf-owner';
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var R = {}, flash = '';
 
@@ -46,7 +46,19 @@
       .replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code>' + codes[i] + '</code>'; });
     return out;
   }
-  var BLOCK = /^(```|#{1,3}\s|>\s?|[-*]\s|\d+\.\s)/;
+  var BLOCK = /^(```|#{1,3}\s|>\s?|[-*]\s|\d+\.\s|!\[)/;
+  var IMG = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+=(\d+)x(\d+))?(?:\s+"([^"]*)")?\)\s*$/;
+  /* A picture on its own line becomes a figure. Sources: https, a relative path, or local:<id> for
+     pictures added on the write page and kept in this browser. Anything else is dropped. */
+  function figure(alt, src, w, h, cap) {
+    w = w || ''; h = h || '';
+    if (/^local:/.test(src)) {
+      var pic = images()[src.slice(6)]; if (!pic) return '';
+      src = pic.src; w = pic.w; h = pic.h;
+    } else if (!/^(https:\/\/|\.{0,2}\/)?[\w\-.\/%]+$/i.test(src) || /^[a-z]+:(?!\/\/)/i.test(src)) return '';
+    return '<figure class="pic"><img src="' + esc(src) + '" alt="' + esc(alt) + '"' + (w ? ' width="' + w + '" height="' + h + '"' : '') +
+      ' loading="lazy" decoding="async">' + (cap ? '<figcaption>' + inline(cap) + '</figcaption>' : '') + '</figure>';
+  }
   function md(src) {
     var lines = String(src || '').replace(/\r/g, '').split('\n'), html = '', i = 0, buf, l;
     while (i < lines.length) {
@@ -76,6 +88,7 @@
         buf = []; while (i < lines.length && /^\d+\.\s/.test(lines[i])) buf.push(lines[i++].replace(/^\d+\.\s/, ''));
         html += '<ol>' + buf.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ol>'; continue;
       }
+      if (IMG.test(l)) { var im = l.match(IMG); html += figure(im[1], im[2], im[3], im[4], im[5]); i++; continue; }
       if (!l.trim()) { i++; continue; }
       buf = []; while (i < lines.length && lines[i].trim() && !BLOCK.test(lines[i])) buf.push(lines[i++]);
       html += '<p>' + inline(buf.join(' ')) + '</p>';
@@ -92,6 +105,34 @@
 
   /* ---------- Content ---------- */
   function localPosts() { var p = store.get(KEY_POSTS); return Array.isArray(p) ? p : []; }
+  function images() { var m = store.get(KEY_IMAGES); return m && typeof m === 'object' ? m : {}; }
+  function isOwner() { return store.get(KEY_OWNER) === true; }
+  /* Pictures are resized in the browser before they are kept: 1600px wide at most, WebP where the
+     browser can write it, JPEG otherwise. */
+  function prepImage(file, done) {
+    if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return done('Choose a PNG, JPEG or WebP picture.');
+    if (file.size > 15 * 1024 * 1024) return done('That picture is over 15 MB. Choose a smaller one.');
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / img.naturalWidth), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      var src = c.toDataURL('image/webp', 0.82);
+      if (src.indexOf('data:image/webp') !== 0) src = c.toDataURL('image/jpeg', 0.85);
+      done('', { src: src, w: w, h: h });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); done('This browser could not open that picture. Try another file.'); };
+    img.src = url;
+  }
+  function saveImage(pic) {
+    var all = images(), id = 'img-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    all[id] = pic; return store.set(KEY_IMAGES, all) ? id : '';
+  }
+  function dropImages(body) {
+    var all = images(), keep = localPosts().map(function (p) { return p.body; }).join('\n');
+    (String(body).match(/local:(img-[a-z0-9]+)/g) || []).forEach(function (r) { var id = r.slice(6); if (keep.indexOf(r) < 0) delete all[id]; });
+    store.set(KEY_IMAGES, all);
+  }
   function posts() {
     var seen = {}, all = localPosts().map(function (p) { p.local = true; return p; }).concat(C.posts);
     return all.filter(function (p) { if (seen[p.slug]) return false; seen[p.slug] = 1; return true; })
@@ -182,7 +223,14 @@
       '</div>' +
       field('w-summary', 'Summary', '<input id="w-summary" name="summary" maxlength="200" autocomplete="off" aria-describedby="w-summary-hint">', 'One sentence for the post list.') +
       field('w-body', 'Post', '<textarea id="w-body" name="body" rows="14" required spellcheck="true" aria-describedby="w-body-hint w-body-err"></textarea>',
-        'Markdown: ## heading, **bold**, `code`, fenced ``` blocks, - lists, &gt; quotes, ==highlight==.') +
+        'Markdown: ## heading, **bold**, `code`, fenced ``` blocks, - lists, &gt; quotes, ==highlight==.' + (opts.pictures ? ' Pictures go in with the field below.' : '')) +
+      (opts.pictures ? field('w-image', 'Add a picture', '<input id="w-image" name="image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="w-image-hint w-image-err">',
+        'PNG, JPEG or WebP. It is resized to 1600px wide at most and goes in where your cursor was in the post.') +
+      '<div class="img-step" data-img-step hidden><img data-img-preview alt="" width="160" height="100">' +
+      field('w-alt', 'Describe the picture', '<input id="w-alt" name="alt" autocomplete="off" maxlength="200" aria-describedby="w-alt-hint w-alt-err">',
+        'For people who can’t see it, for example “The workflow run, with the lint step failing”.') +
+      field('w-caption', 'Caption, optional', '<input id="w-caption" name="caption" autocomplete="off" maxlength="200">') +
+      '<div class="actions"><button type="button" class="btn small" data-img-insert>Insert picture</button><button type="button" class="btn small" data-img-cancel>Cancel</button></div></div>' : '') +
       '<div class="actions"><button type="submit" class="btn primary">Publish post</button>' +
       (opts.live ? '' : '<button type="button" class="btn" data-preview aria-expanded="false">Preview</button>') + '</div>' +
       '<p class="status" role="status" aria-live="polite"></p></form>';
@@ -232,6 +280,33 @@
       var open = prev.hidden; draw(); prev.hidden = !open;
       pb.setAttribute('aria-expanded', String(open)); pb.textContent = open ? 'Hide preview' : 'Preview';
     });
+    var file = form.elements.image, step = form.querySelector('[data-img-step]'), pending = null;
+    var body = form.elements.body, sel = null;
+    if (file && step) bindPictures();
+    function bindPictures() {
+    body.addEventListener('blur', function () { sel = [body.selectionStart, body.selectionEnd]; });
+    function closeStep() { pending = null; step.hidden = true; file.value = ''; form.elements.alt.value = ''; form.elements.caption.value = ''; setErr(form.elements.alt, ''); }
+    file.addEventListener('change', function () {
+      setErr(file, ''); if (!file.files[0]) return;
+      prepImage(file.files[0], function (err, pic) {
+        if (err) { setErr(file, err); file.value = ''; return; }
+        pending = pic; step.hidden = false;
+        var pv = step.querySelector('[data-img-preview]'); pv.src = pic.src; pv.width = 160; pv.height = Math.round(160 * pic.h / pic.w);
+        form.elements.alt.focus();
+      });
+    });
+    step.querySelector('[data-img-cancel]').addEventListener('click', function () { closeStep(); file.focus(); });
+    step.querySelector('[data-img-insert]').addEventListener('click', function () {
+      var alt = form.elements.alt.value.trim().replace(/[\[\]]/g, ''), cap = form.elements.caption.value.trim().replace(/"/g, '”');
+      if (!alt) { setErr(form.elements.alt, 'Describe the picture in a few words.'); form.elements.alt.focus(); return; }
+      var id = saveImage(pending);
+      if (!id) { setErr(file, 'This browser has no room left for pictures. Remove an older post with pictures, or use a smaller one.'); return; }
+      var at = sel || [body.value.length, body.value.length];
+      var snippet = '\n\n![' + alt + '](local:' + id + (cap ? ' "' + cap + '"' : '') + ')\n\n';
+      body.setRangeText(snippet, at[0], at[1], 'end'); sel = [body.selectionStart, body.selectionStart];
+      setErr(body, ''); body.dispatchEvent(new Event('input')); closeStep(); body.focus();
+    });
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = validate(form, names); if (bad) { bad.focus(); return; }
@@ -249,7 +324,7 @@
           status.textContent = 'This browser blocked local storage, so the post could not be kept. Your text is still in the form.';
           return;
         }
-        flash = 'Published in this browser only. On the built site this button commits content/posts/' + slug + '.md to GitHub and the deploy workflow puts it live.';
+        flash = 'Published in this browser only. On the built site this button commits content/posts/' + slug + '.md, and any pictures beside it, to GitHub and the deploy workflow puts it live.';
         location.hash = 'post-' + slug;
       }, 450);
     });
@@ -262,8 +337,9 @@
           setTimeout(function () { b.removeAttribute('data-armed'); b.textContent = 'Delete'; }, 4000);
           return;
         }
-        var slug = b.getAttribute('data-delete');
+        var slug = b.getAttribute('data-delete'), gone = localPosts().filter(function (p) { return p.slug === slug; })[0];
         store.set(KEY_POSTS, localPosts().filter(function (p) { return p.slug !== slug; }));
+        if (gone) dropImages(gone.body);
         if (location.hash === '#write') render(false); else location.hash = 'blog';
       });
     });
@@ -341,6 +417,13 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]:not([data-skip])');
       if (a && a.getAttribute('href') === location.hash && ANCHORS[location.hash.slice(1)]) { e.preventDefault(); render(false); return; }
+      var o = e.target.closest && e.target.closest('[data-owner]');
+      if (o) {
+        var on = o.getAttribute('data-owner') === 'on';
+        store.set(KEY_OWNER, on); render(false);
+        var t1 = on && document.getElementById('w-title'); if (t1) t1.focus();
+        return;
+      }
       var t = e.target.closest && e.target.closest('[data-theme-toggle],[data-copy],[data-skip]');
       if (!t) return;
       if (t.hasAttribute('data-theme-toggle')) toggleTheme();
@@ -363,7 +446,7 @@
   window.Site = {
     C: C, esc: esc, md: md, inline: inline, headings: headings, fmtDate: fmtDate, fmtShort: fmtShort, readMins: readMins,
     posts: posts, post: post, project: project, postsFor: postsFor, projectsOf: projectsOf, today: today,
-    writeForm: writeForm, contactForm: contactForm, takeFlash: takeFlash, localList: localList, clock: clock, tzNote: tzNote,
+    writeForm: writeForm, contactForm: contactForm, takeFlash: takeFlash, localList: localList, clock: clock, tzNote: tzNote, isOwner: isOwner,
     start: function (renderers) {
       R = renderers; bindGlobal(); render(true); syncToggle();
     }
