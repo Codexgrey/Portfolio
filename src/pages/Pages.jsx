@@ -197,7 +197,7 @@ export function About() {
       </div></section>
       <section className="band surface"><div className="in two">
         <div>
-          <p>I studied Computer Engineering at Cyprus International University and have worked as a freelance developer since 2022: web applications for clients in media, research and education, and the Docker images, scripts and pipelines that keep them running.</p>
+          <p>I studied Computer Engineering at Cyprus International University and have worked as a freelance software engineer since 2022: web applications for clients in media, research and education, and the Docker images, scripts and pipelines that keep them running.</p>
           <p>Most of my time now goes into CI/CD: GitHub Actions and Tekton pipelines, container builds and the tests that gate them, through the {site.specialization.name} specialization, which I’m finishing with its capstone project. I write up what I build, including the parts that went wrong.</p>
         </div>
         <div><h2>Experience</h2>
