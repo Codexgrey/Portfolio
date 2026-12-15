@@ -1,0 +1,57 @@
+# Builds the site and publishes it to the gh-pages branch, which GitHub Pages serves.
+# Runs on every push to master, including the commits the write page makes when a post is published.
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The push token is not left in .git/config, so install and test scripts can't read it.
+      # Only the publish step gets it.
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Always the newest Node 22: the runner's cached copy can be older than Vitest and
+      # jsdom accept (22.22.2 or later).
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          check-latest: true
+          cache: yarn
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Test
+        run: yarn test
+
+      - name: Build
+        run: yarn build
+
+      # The deploy commit is signed as GitHub's Actions bot. Set through git config: gh-pages'
+      # --user option can't parse the bot's address, which has [bot] in it.
+      - name: Publish to gh-pages
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx gh-pages --dist build --nojekyll --silent --message "Deploy ${GITHUB_SHA::7}" \
+            --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

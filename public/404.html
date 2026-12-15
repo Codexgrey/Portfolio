@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Not found | Collins Ovuakporaye</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0f1a14" />
+  <link rel="icon" href="/Portfolio/favicon.svg" type="image/svg+xml" />
+  <script>
+    /* GitHub Pages serves this page for any path it has no file for. The site routes with
+       the hash, so /Portfolio/writing/some-post becomes /Portfolio/#writing/some-post.
+       Paths the app doesn't know end on its own designed 404. */
+    (function () {
+      var m = location.pathname.match(/^\/portfolio(\/.*)?$/i);
+      if (!m) return;
+      var rest = (m[1] || '').replace(/^\/+|\/+$/g, '').replace(/\.html?$/i, '');
+      location.replace('/Portfolio/' + location.search + (rest ? '#' + rest : ''));
+    })();
+  </script>
+  <style>
+    @font-face{font-family:'Hubot Sans';font-weight:700 800;font-stretch:100% 125%;font-display:swap;src:url(/Portfolio/fonts/hubot-sans-latin.woff2) format('woff2')}
+    @font-face{font-family:'Atkinson Hyperlegible Next';font-weight:400 700;font-display:swap;src:url(/Portfolio/fonts/atkinson-next-latin.woff2) format('woff2')}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1a14;color:#e9f0ec;font:400 1.0625rem/1.6 'Atkinson Hyperlegible Next',system-ui,sans-serif}
+    main{padding:24px;max-width:36rem}
+    h1{font:800 clamp(2.5rem,1.6rem + 5vw,5rem)/1 'Hubot Sans',system-ui,sans-serif;font-stretch:118%;letter-spacing:-.02em;margin:0 0 16px}
+    p{color:#a3b3aa;margin:0 0 24px}
+    a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:8px;background:#59b256;color:#0b0d0c;font-weight:700;text-decoration:none}
+    a:hover{background:#4fa04c}
+    a:focus-visible{outline:2px solid #59b256;outline-offset:3px}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Not found</h1>
+    <p>There is no page at this address. It may have moved when the site was rebuilt.</p>
+    <a href="/Portfolio/">Go to the home page</a>
+  </main>
+</body>
+</html>
