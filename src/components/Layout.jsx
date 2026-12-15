@@ -19,33 +19,45 @@ export const Ext = ({ href: to, className, children }) => (
 );
 
 const HERO = { light: '#0f1a14', dark: '#13221a' };
+/* A theme chosen with the button; public/theme.js applies it before the page paints. */
+const KEY_THEME = 'pf-theme';
 
-function effectiveTheme() {
-  const t = document.documentElement.getAttribute('data-theme');
-  if (t === 'light' || t === 'dark') return t;
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const deviceTheme = () => (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+/* 'light' or 'dark' when chosen with the button, 'auto' while following the device. */
+const savedMode = () => { const t = store.get(KEY_THEME); return t === 'light' || t === 'dark' ? t : 'auto'; };
+
+/* Where a press goes. Following the device, it goes to the other theme, so the first press
+   always changes what you see; then to the device's own theme; then back to following the device. */
+export function nextMode(mode, device) {
+  if (mode === 'auto') return device === 'dark' ? 'light' : 'dark';
+  return mode === device ? 'auto' : device;
 }
 
 function ThemeToggle() {
-  const [theme, setTheme] = useState(effectiveTheme);
+  const [mode, setMode] = useState(savedMode);
+  const [device, setDevice] = useState(deviceTheme);
   useEffect(() => {
     const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
-    const on = () => setTheme(effectiveTheme());
+    const on = () => setDevice(deviceTheme());
     if (mq && mq.addEventListener) mq.addEventListener('change', on);
     return () => { if (mq && mq.removeEventListener) mq.removeEventListener('change', on); };
   }, []);
+  const shown = mode === 'auto' ? device : mode;
   useEffect(() => {
     const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', HERO[theme]);
-  }, [theme]);
-  const next = theme === 'dark' ? 'light' : 'dark';
-  const flip = () => {
-    document.documentElement.setAttribute('data-theme', next);
-    store.set('pf-theme', next);
-    setTheme(next);
+    if (meta) meta.setAttribute('content', HERO[shown]);
+  }, [shown]);
+  const next = nextMode(mode, device);
+  const press = () => {
+    const root = document.documentElement;
+    if (next === 'auto') { root.removeAttribute('data-theme'); store.drop(KEY_THEME); }
+    else { root.setAttribute('data-theme', next); store.set(KEY_THEME, next); }
+    setMode(next);
   };
+  const label = (mode === 'auto' ? 'Theme follows your device' : `Theme: ${mode}`) + '. '
+    + (next === 'auto' ? 'Switch back to following your device' : `Switch to ${next}`);
   return (
-    <button type="button" className="theme" onClick={flip} aria-label={`Switch to ${next} theme`}><ThemeIcon /></button>
+    <button type="button" className="theme" onClick={press} aria-label={label} title={label}><ThemeIcon mode={mode} /></button>
   );
 }
 

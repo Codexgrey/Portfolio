@@ -1,11 +1,18 @@
 /* Small helpers shared by the pages: storage, dates and reading time. */
 import { words } from './markdown';
 
-export const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
-  drop(k) { try { localStorage.removeItem(k); } catch { /* nothing to drop */ } },
-};
+/* JSON in the browser's storage, never throwing: storage can be full, switched off or missing.
+   `store` keeps things in this browser (localStorage); `session` only in this tab, until the
+   tab is closed (sessionStorage). */
+function keeper(area) {
+  return {
+    get(k) { try { return JSON.parse(window[area].getItem(k)); } catch { return null; } },
+    set(k, v) { try { window[area].setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+    drop(k) { try { window[area].removeItem(k); } catch { /* nothing to drop */ } },
+  };
+}
+export const store = keeper('localStorage');
+export const session = keeper('sessionStorage');
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const pad = (n) => (n < 10 ? '0' : '') + n;

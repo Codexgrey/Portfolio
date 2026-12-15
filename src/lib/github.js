@@ -2,7 +2,7 @@
    with the owner's fine-grained GitHub token (Contents: read and write, this repository only).
    The push starts the deploy workflow, which rebuilds the site with the new post.
    Without a token that can write here, there is nothing to publish with. */
-import { store } from './util';
+import { store, session } from './util';
 
 export const OWNER = 'Codexgrey';
 export const REPO = 'Portfolio';
@@ -14,9 +14,16 @@ const KEY_TOKEN = 'pf-gh-token';
    click onto Publish or Delete. */
 export const framed = () => { try { return window.self !== window.top; } catch { return true; } };
 
-export const getToken = () => store.get(KEY_TOKEN) || '';
+/* The token is kept in this tab only, until the tab is closed, not in the browser for good.
+   A token that an earlier version of the site kept in localStorage moves to this tab once and
+   is wiped from there. */
+export function getToken() {
+  const old = store.get(KEY_TOKEN);
+  if (old) { store.drop(KEY_TOKEN); if (!session.get(KEY_TOKEN)) session.set(KEY_TOKEN, old); }
+  return session.get(KEY_TOKEN) || '';
+}
 export const isOwner = () => !framed() && Boolean(getToken());
-export const lock = () => store.drop(KEY_TOKEN);
+export const lock = () => { session.drop(KEY_TOKEN); store.drop(KEY_TOKEN); };
 
 export class GitHubError extends Error {
   constructor(message, status) { super(message); this.status = status; }
@@ -59,7 +66,8 @@ export async function unlock(token) {
   if (!repo.permissions || !repo.permissions.push) {
     throw new GitHubError('This token can read the repository but not change it. Set Contents to “Read and write”.', 403);
   }
-  store.set(KEY_TOKEN, token);
+  if (!session.set(KEY_TOKEN, token)) throw new GitHubError('This browser won’t let the site keep the token for this tab. Allow it to store data, then try again.', 0);
+  store.drop(KEY_TOKEN);
   return repo.default_branch;
 }
 

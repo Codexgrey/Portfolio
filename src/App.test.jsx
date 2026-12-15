@@ -3,6 +3,7 @@ import App from './App';
 import site from './content/site';
 import { parse } from './lib/router';
 import { findPost } from './lib/posts';
+import { nextMode } from './components/Layout';
 
 function at(hash) {
   window.location.hash = hash;
@@ -47,13 +48,13 @@ test('visitors do not see the write button; the owner does', () => {
   const { unmount } = at('#writing');
   expect(screen.queryByRole('link', { name: 'Write a post' })).toBeNull();
   unmount();
-  localStorage.setItem('pf-gh-token', JSON.stringify('tok'));
+  sessionStorage.setItem('pf-gh-token', JSON.stringify('tok'));
   try {
     at('#writing');
     expect(screen.getByRole('link', { name: 'Write a post' }).getAttribute('href')).toBe('#write');
   } finally {
     /* setupTests.js also clears storage before every test; this keeps the test whole on its own. */
-    localStorage.removeItem('pf-gh-token');
+    sessionStorage.removeItem('pf-gh-token');
   }
 });
 
@@ -85,7 +86,7 @@ test('the owner picks a project from their newest repositories, or types one', a
     ok: true, status: 200,
     json: async () => (url.includes('/users/') ? [repo('public-one', '2026-12-01T00:00:00Z')] : [repo('private-one', '2026-12-10T00:00:00Z', true)]),
   })));
-  localStorage.setItem('pf-gh-token', JSON.stringify('tok'));
+  sessionStorage.setItem('pf-gh-token', JSON.stringify('tok'));
   try {
     at('#write');
     const select = screen.getByLabelText('Project');
@@ -97,7 +98,7 @@ test('the owner picks a project from their newest repositories, or types one', a
     fireEvent.change(select, { target: { value: 'other' } });
     expect(screen.getByLabelText('Project name')).toBeTruthy();
   } finally {
-    localStorage.removeItem('pf-gh-token');
+    sessionStorage.removeItem('pf-gh-token');
     vi.unstubAllGlobals();
   }
 });
@@ -105,4 +106,52 @@ test('the owner picks a project from their newest repositories, or types one', a
 test('other pages put their own name before Codexgrey in the tab', () => {
   at('#work');
   expect(document.title).toBe('Work | Codexgrey');
+});
+
+describe('the theme button', () => {
+  /* A device set to dark or light, as prefers-color-scheme reports it. */
+  const device = (dark) => vi.stubGlobal('matchMedia', (q) => ({
+    matches: dark && q.includes('dark'), addEventListener() {}, removeEventListener() {},
+  }));
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const button = () => screen.getByRole('button', { name: /^Theme/ });
+  const saved = () => JSON.parse(localStorage.getItem('pf-theme'));
+  const attr = () => document.documentElement.getAttribute('data-theme');
+
+  test.each([['light', 'dark'], ['dark', 'light']])(
+    'on a %s device it goes to %s, then the device’s theme, then back to following the device',
+    (mine, other) => {
+      device(mine === 'dark');
+      at('');
+      expect(button().getAttribute('aria-label')).toBe(`Theme follows your device. Switch to ${other}`);
+      expect([attr(), saved()]).toEqual([null, null]);
+
+      fireEvent.click(button());
+      expect([attr(), saved()]).toEqual([other, other]);
+      expect(button().getAttribute('aria-label')).toBe(`Theme: ${other}. Switch to ${mine}`);
+
+      fireEvent.click(button());
+      expect([attr(), saved()]).toEqual([mine, mine]);
+      expect(button().getAttribute('aria-label')).toBe(`Theme: ${mine}. Switch back to following your device`);
+
+      fireEvent.click(button());
+      expect([attr(), saved()]).toEqual([null, null]);
+      expect(button().getAttribute('aria-label')).toBe(`Theme follows your device. Switch to ${other}`);
+    },
+  );
+
+  test('a theme chosen on an earlier visit is shown as chosen', () => {
+    device(false);
+    localStorage.setItem('pf-theme', JSON.stringify('dark'));
+    at('');
+    expect(button().getAttribute('aria-label')).toBe('Theme: dark. Switch to light');
+  });
+});
+
+test.each([
+  ['auto', 'light', 'dark'], ['auto', 'dark', 'light'],
+  ['dark', 'light', 'light'], ['light', 'dark', 'dark'],
+  ['light', 'light', 'auto'], ['dark', 'dark', 'auto'],
+])('the theme button goes from %s on a %s device to %s', (mode, dev, next) => {
+  expect(nextMode(mode, dev)).toBe(next);
 });

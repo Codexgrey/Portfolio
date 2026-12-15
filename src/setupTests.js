@@ -2,4 +2,7 @@
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView = function () {};
 
-beforeEach(() => { localStorage.clear(); window.location.hash = ''; });
+beforeEach(() => {
+  localStorage.clear(); sessionStorage.clear(); window.location.hash = '';
+  document.documentElement.removeAttribute('data-theme');
+});

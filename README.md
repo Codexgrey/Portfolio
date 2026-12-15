@@ -15,7 +15,7 @@ push → lint → test → build → serve
 Two kinds of push start a deploy:
 
 - **Code.** A merge or a push to `master`.
-- **Posts.** The site has a write page at [`#write`](https://codexgrey.github.io/Portfolio/#write) that only the owner can use. It asks once for a fine-grained GitHub token (this repository only, Contents: read and write) and keeps it in that browser. Publishing turns the post and its pictures into a single commit on `master` through GitHub’s API, and deleting a post works the same way. Pictures are resized in the browser and lose their hidden photo details, location included, before they leave it.
+- **Posts.** The site has a write page at [`#write`](https://codexgrey.github.io/Portfolio/#write) that only the owner can use. It asks for a fine-grained GitHub token (this repository only, Contents: read and write) and keeps it only in that browser tab, until the tab is closed. Publishing turns the post and its pictures into a single commit on `master` through GitHub’s API, and deleting a post works the same way. Pictures are resized in the browser and lose their hidden photo details, location included, before they leave it.
 
 Posts are Markdown files in `content/posts/`, so one can be written by hand too:
 
@@ -92,7 +92,7 @@ scripts/              build-posts.js
 
 ## Design
 
-Hubot Sans for headings, Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for code, all served from the site itself. One accent colour, green `#59b256`. The light and dark themes follow your device, and the toggle remembers your choice.
+Hubot Sans for headings, Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for code, all served from the site itself. One accent colour, green `#59b256`. The light and dark themes follow your device. The theme button switches to light or dark and remembers it, and a third press goes back to following the device.
 
 ## `yarn employ`
 

@@ -7,8 +7,18 @@ export const Clock = () => (
   <svg className="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 6v4l2.5 2" /></svg>
 );
 
-export const ThemeIcon = () => (
-  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" /></svg>
+/* The theme button shows its mode: a half-filled circle while it follows the device, a sun for
+   light, a moon for dark. */
+export const ThemeIcon = ({ mode = 'auto' }) => (
+  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    {mode === 'light' ? (
+      <><circle cx="10" cy="10" r="3.75" /><path d="M10 1.75v1.75M10 16.5v1.75M1.75 10h1.75M16.5 10h1.75M4.17 4.17l1.24 1.24M14.59 14.59l1.24 1.24M4.17 15.83l1.24-1.24M14.59 5.41l1.24-1.24" /></>
+    ) : mode === 'dark' ? (
+      <path d="M16.75 12.4A7 7 0 0 1 7.6 3.25a7 7 0 1 0 9.15 9.15z" />
+    ) : (
+      <><circle cx="10" cy="10" r="8.25" /><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" stroke="none" /></>
+    )}
+  </svg>
 );
 
 const STAGE = {

@@ -104,6 +104,40 @@ describe('unlock', () => {
   });
 });
 
+describe('where the token is kept', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  test('in this tab only, never in the browser for good', async () => {
+    fakeGitHub({ [`GET ${R}`]: [200, { default_branch: 'master', permissions: { push: true } }] });
+    await unlock('tok');
+    expect(JSON.parse(sessionStorage.getItem('pf-gh-token'))).toBe('tok');
+    expect(localStorage.getItem('pf-gh-token')).toBeNull();
+  });
+
+  test('a token an earlier version kept in localStorage moves to this tab and is wiped there', () => {
+    localStorage.setItem('pf-gh-token', JSON.stringify('old'));
+    expect(getToken()).toBe('old');
+    expect(localStorage.getItem('pf-gh-token')).toBeNull();
+    expect(JSON.parse(sessionStorage.getItem('pf-gh-token'))).toBe('old');
+  });
+
+  test('locking forgets it in both places', () => {
+    sessionStorage.setItem('pf-gh-token', JSON.stringify('tok'));
+    localStorage.setItem('pf-gh-token', JSON.stringify('old'));
+    lock();
+    expect(sessionStorage.getItem('pf-gh-token')).toBeNull();
+    expect(localStorage.getItem('pf-gh-token')).toBeNull();
+    expect(getToken()).toBe('');
+  });
+
+  test('says so when the browser won’t keep it', async () => {
+    fakeGitHub({ [`GET ${R}`]: [200, { default_branch: 'master', permissions: { push: true } }] });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+    await expect(unlock('tok')).rejects.toThrow(/won’t let the site keep the token/);
+    expect(isOwner()).toBe(false);
+  });
+});
+
 describe('commit', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
 
