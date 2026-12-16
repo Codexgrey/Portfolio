@@ -7,7 +7,8 @@
      title: "The CI workflow behind my Flask counter service"
      date: 2026-11-20
      project: ci-cd-pipeline        (optional: a project slug from src/content/site.js, or any name)
-     repo: https://github.com/Codexgrey/ci-cd-final-project   (optional, a public repository to link to)
+     repo: https://github.com/Codexgrey/ci-cd-final-project   (optional, a public repository to link to;
+                                                               several are separated by commas)
      summary: "One sentence for the post list."   (optional)
      ---
    Quoted values are read as JSON strings, so quotes and colons inside them are safe. */
@@ -39,9 +40,12 @@ export function parsePost(text, file) {
   if (!meta.title) throw new Error(`${file}: the header needs a title`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date || '')) throw new Error(`${file}: the header needs a date like 2026-11-20`);
   if (meta.project && meta.project.length > 100) throw new Error(`${file}: the project name is longer than 100 characters`);
-  if (meta.repo && !REPO_URL.test(meta.repo)) throw new Error(`${file}: repo must be a link like https://github.com/Codexgrey/name`);
+  const repos = String(meta.repo || '').split(',').map((r) => r.trim()).filter(Boolean);
+  for (const r of repos) if (!REPO_URL.test(r)) throw new Error(`${file}: repo must be a link like https://github.com/Codexgrey/name, or several separated by commas`);
   const post = { slug, title: meta.title, date: meta.date, project: meta.project || '', summary: meta.summary || '', body: raw.slice(m[0].length).trim() };
-  if (meta.repo) post.repo = meta.repo;
+  /* repo is the first link, as the write page saves it; repos lists every link when there are several. */
+  if (repos.length) post.repo = repos[0];
+  if (repos.length > 1) post.repos = repos;
   return post;
 }
 

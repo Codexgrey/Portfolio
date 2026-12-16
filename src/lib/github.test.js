@@ -51,6 +51,15 @@ describe('parsePost', () => {
       .forEach((bad) => expect(() => parsePost(head(bad), 'a.md')).toThrow(/repo must be/));
   });
 
+  test('several repositories are separated by commas, and each must be on GitHub', () => {
+    const head = (repo) => `---\ntitle: "T"\ndate: 2026-01-01\nrepo: ${repo}\n---\nx`;
+    const post = parsePost(head('https://github.com/Codexgrey/a, https://github.com/Codexgrey/b'), 'a.md');
+    expect(post.repo).toBe('https://github.com/Codexgrey/a');
+    expect(post.repos).toEqual(['https://github.com/Codexgrey/a', 'https://github.com/Codexgrey/b']);
+    expect(parsePost(head('https://github.com/Codexgrey/a'), 'a.md').repos).toBeUndefined();
+    expect(() => parsePost(head('https://github.com/Codexgrey/a, javascript:alert(1)'), 'a.md')).toThrow(/repo must be/);
+  });
+
   test('rejects a post without a title or date', () => {
     expect(() => parsePost('---\ndate: 2026-01-01\n---\nx', 'a.md')).toThrow(/title/);
     expect(() => parsePost('---\ntitle: "T"\n---\nx', 'a.md')).toThrow(/date/);

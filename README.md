@@ -29,7 +29,7 @@ summary: "One GitHub Actions job, two flake8 passes and a test run."
 Markdown from here on. A picture is ![what it shows](posts/<file-name>/1.webp "an optional caption").
 ```
 
-`project` is a slug from the Work page or any other name. An optional `repo`, a link to a public GitHub repository, ends the post with “Source on GitHub”. A post’s pictures go in `public/posts/<file-name>/`.
+`project` is a slug from the Work page or any other name. An optional `repo`, a link to a public GitHub repository, ends the post with “Source on GitHub”; a post about several repositories lists their links separated by commas, and each gets its own link by name. A Work project’s own repository is linked as well. In a post, only links are underlined: `[text](https://…)` links to another site and `[text](#writing/a-post)` to another post. A post’s pictures go in `public/posts/<file-name>/`.
 
 ## `lint`
 

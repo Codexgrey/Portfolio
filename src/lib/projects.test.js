@@ -1,18 +1,27 @@
-import { postProject, fromRepo, resolveProject } from './projects';
+import { postProject, repoName, fromRepo, resolveProject } from './projects';
 
 const repo = (name, priv = false) => ({ name, url: `https://github.com/Codexgrey/${name}`, private: priv, created: '' });
 
 describe('postProject', () => {
   test('a Work project links to its page and its code', () => {
     expect(postProject({ project: 'ci-cd-pipeline' })).toEqual({
-      name: 'CI/CD pipeline for a Flask service', page: 'ci-cd-pipeline', repo: 'https://github.com/Codexgrey/ci-cd-final-project',
+      name: 'CI/CD pipeline for a Flask service', page: 'ci-cd-pipeline', repos: ['https://github.com/Codexgrey/ci-cd-final-project'],
     });
   });
 
   test('any other project shows its name, and its code only from a valid link', () => {
-    expect(postProject({ project: 'capstone', repo: 'https://github.com/Codexgrey/capstone' })).toEqual({ name: 'capstone', page: '', repo: 'https://github.com/Codexgrey/capstone' });
-    expect(postProject({ project: 'capstone', repo: 'javascript:alert(1)' }).repo).toBe('');
+    expect(postProject({ project: 'capstone', repo: 'https://github.com/Codexgrey/capstone' })).toEqual({ name: 'capstone', page: '', repos: ['https://github.com/Codexgrey/capstone'] });
+    expect(postProject({ project: 'capstone', repo: 'javascript:alert(1)' }).repos).toEqual([]);
     expect(postProject({ project: '' })).toBeNull();
+  });
+
+  test('a post can link to several repositories: its own first, then the Work project’s, each once', () => {
+    const lab = 'https://github.com/Codexgrey/wtecc-CICD_PracticeCode';
+    expect(postProject({ project: 'ci-cd-pipeline', repo: lab }).repos).toEqual([lab, 'https://github.com/Codexgrey/ci-cd-final-project']);
+    expect(postProject({ project: 'ci-cd-pipeline', repo: 'https://github.com/Codexgrey/CI-CD-final-project' }).repos).toEqual(['https://github.com/Codexgrey/CI-CD-final-project']);
+    const two = ['https://github.com/Codexgrey/graphy_server', 'https://github.com/Codexgrey/fgxgm-SecurityCheckSample'];
+    expect(postProject({ project: 'Application security labs', repo: two[0], repos: two }).repos).toEqual(two);
+    expect(repoName(two[1])).toBe('fgxgm-SecurityCheckSample');
   });
 });
 
