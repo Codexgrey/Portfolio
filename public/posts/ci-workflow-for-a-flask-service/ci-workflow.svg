@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" font-family="'Atkinson Hyperlegible Mono',ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">
   <rect width="760" height="640" fill="#0f1a14"/>
-  <text x="48" y="74" fill="#e9f0ec" font-size="30" font-weight="700">.github/workflows/ci.yml</text>
+  <text x="48" y="74" fill="#e9f0ec" font-size="30" font-weight="700">.github/workflows/workflow.yml</text>
   <!-- trigger -->
   <rect x="48" y="108" width="664" height="104" rx="12" fill="#18281f" stroke="#2f4237" stroke-width="2"/>
   <text x="80" y="152" fill="#e9f0ec" font-size="30" font-weight="700">push, pull_request</text>

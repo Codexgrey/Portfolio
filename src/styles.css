@@ -59,6 +59,8 @@ header nav a[aria-current=page]{text-decoration:underline;text-decoration-color:
 h1.display{font-size:clamp(1.2675rem,5.11875vw,4.2656rem)}
 h1.display.nf{font-size:clamp(5rem,18vw,12rem)}
 h1.page{font:800 clamp(2.25rem,1.4rem + 4vw,4.5rem)/1 var(--display);font-stretch:112%;letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance}
+/* A post's or project's title is a sentence, not one word: about a fifth smaller at every width, so a long one leaves room on a phone. */
+h1.page.headline{font-size:clamp(1.75rem,1.1rem + 3.2vw,3.5rem);line-height:1.05}
 h2{font:800 clamp(1.625rem,1.25rem + 1.6vw,2.5rem)/1.05 var(--display);font-stretch:110%;letter-spacing:-.01em;margin:0 0 24px;text-wrap:balance}
 h3{font:700 1.25rem/1.3 var(--display);font-stretch:105%;margin:0 0 8px}
 p{margin:0 0 16px;text-wrap:pretty;max-width:66ch}
@@ -152,7 +154,8 @@ dl.kv .tz{color:var(--muted)}
 .pagehead .lede{color:var(--hero-ink)}
 .pagehead .meta{color:var(--hero-muted)}
 .links{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:8px}
-.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+/* Block, not flex, so a long name that wraps keeps its arrow right after the text. The padding keeps a 44px target. */
+.links a{display:block;padding:8px 0;min-height:44px;box-sizing:border-box;font-weight:700}
 
 /* project page */
 .facts-grid{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
@@ -167,6 +170,9 @@ dl.kv .tz{color:var(--muted)}
 /* prose */
 .prose{max-width:68ch}
 .prose h2{font-size:clamp(1.375rem,1.15rem + 1vw,1.875rem);margin:48px 0 12px}
+/* In a post only links are underlined, and they are underlined clearly. */
+.prose a{text-decoration-color:var(--accent-text);text-decoration-thickness:3px;text-underline-offset:.28em}
+.prose a:hover{color:var(--accent-text);text-decoration-thickness:3px}
 .prose ul,.prose ol{padding-left:1.25em;margin:0 0 16px}
 .prose li{margin:0 0 6px}
 .prose :not(pre)>code{font-family:var(--mono);font-size:.9em;background:var(--sunk);padding:.1em .3em;border-radius:4px}

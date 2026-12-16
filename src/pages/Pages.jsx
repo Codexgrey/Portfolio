@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import site from '../content/site';
 import { href } from '../lib/router';
 import { allPosts, postsFor, markGone } from '../lib/posts';
-import { postProject } from '../lib/projects';
+import { postProject, repoName } from '../lib/projects';
 import { fmtDate, readMins } from '../lib/util';
 import { useClock, tzNote } from '../lib/time';
 import { peekFlash, clearFlash, setFlash } from '../lib/flash';
@@ -86,7 +86,7 @@ export function Project({ p }) {
     <>
       <section className="pagehead"><div className="in">
         <Crumbs dir="work" current={p.slug} />
-        <h1 className="page">{p.title}</h1>
+        <h1 className="page headline">{p.title}</h1>
         <p className="lede">{p.summary}</p>
         <p className="links"><Ext href={p.repo}>Source on GitHub</Ext>{p.live && <Ext href={p.live}>Live site</Ext>}</p>
         {p.pipeline && <Pipeline project={p} intro="Pick a stage to see the command it runs." />}
@@ -165,7 +165,7 @@ export function Post({ p }) {
       <section className="pagehead"><div className="in">
         <Crumbs dir="writing" current={p.slug + '.md'} />
         {flash}
-        <h1 className="page">{p.title}</h1>
+        <h1 className="page headline">{p.title}</h1>
         <p className="meta"><time dateTime={p.date}>{fmtDate(p.date)}</time>, {readMins(p)} min read{p.pending && <span className="publishing">, publishing</span>}</p>
       </div></section>
       <section className="band surface"><div className="in">
@@ -177,7 +177,9 @@ export function Post({ p }) {
           <>
             <p className="note">This post is about</p>
             <h2>{pr.page ? <a href={href.project(pr.page)}>{pr.name}</a> : pr.name}</h2>
-            {pr.repo && <p className="links"><Ext href={pr.repo}>Source on GitHub</Ext></p>}
+            {pr.repos.length > 0 && (
+              <p className="links">{pr.repos.map((r) => <Ext key={r} href={r}>{pr.repos.length > 1 ? repoName(r) + ' on GitHub' : 'Source on GitHub'}</Ext>)}</p>
+            )}
           </>
         )}
         <a className="go" href={href.writing}>All posts</a>

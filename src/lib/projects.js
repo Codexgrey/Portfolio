@@ -11,13 +11,21 @@ export const workProject = (slug) => site.projects.find((p) => p.slug === slug);
 const same = (a, b) => String(a || '').toLowerCase().replace(/(\.git|\/)+$/, '') === String(b || '').toLowerCase().replace(/(\.git|\/)+$/, '');
 const linkable = (url) => (REPO_URL.test(url || '') ? url : '');
 
-/* The end of a post: the project's name, its Work page if it has one, and its code if public. */
+/* The end of a post: the project's name, its Work page if it has one, and its code if public.
+   repos holds every repository to link to: the post's own first (it may name several), then a
+   Work project's, each once. */
 export function postProject(p) {
   if (!p || !p.project) return null;
   const w = workProject(p.project);
-  if (w) return { name: w.title, page: w.slug, repo: linkable(w.repo) };
-  return { name: p.project, page: '', repo: linkable(p.repo) };
+  const repos = [];
+  for (const r of [...(p.repos || [p.repo]), w && w.repo].map(linkable)) {
+    if (r && !repos.some((x) => same(x, r))) repos.push(r);
+  }
+  return w ? { name: w.title, page: w.slug, repos } : { name: p.project, page: '', repos };
 }
+
+/* A repository link's name, for a post that links to several. */
+export const repoName = (url) => String(url).replace(/\/+$/, '').split('/').pop();
 
 /* A repository as a post saves it. One that is also on the Work page is saved by its slug,
    so the post is listed on that project's page as well. A private one is named, not linked. */

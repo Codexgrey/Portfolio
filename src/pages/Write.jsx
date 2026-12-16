@@ -232,7 +232,7 @@ function Editor({ onLock }) {
           <Field id="w-summary" label="Summary" hint="One sentence for the post list.">
             <input id="w-summary" value={v.summary} onChange={edit('summary')} maxLength={200} autoComplete="off" aria-describedby="w-summary-hint" />
           </Field>
-          <Field id="w-body" label="Post" error={err.body} hint={<>Markdown: ## heading, **bold**, `code`, fenced ``` blocks, - lists, &gt; quotes, ==highlight==. A picture is <code>![what it shows](link "caption")</code>: add your own with the field below, as many as you like, or link to one already online.</>}>
+          <Field id="w-body" label="Post" error={err.body} hint={<>Markdown: ## heading, **bold**, `code`, fenced ``` blocks, - lists, &gt; quotes, <code>[a link](https://…)</code>. A picture is <code>![what it shows](link "caption")</code>: add your own with the field below, as many as you like, or link to one already online.</>}>
             <textarea id="w-body" ref={body} rows="14" value={v.body} onChange={edit('body')} onBlur={(e) => { sel.current = [e.target.selectionStart, e.target.selectionEnd]; c.blur('body')(e); }}
               spellCheck="true" aria-invalid={err.body ? true : undefined} aria-describedby={describe('w-body', true, err.body)} />
           </Field>

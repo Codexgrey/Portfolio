@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import App from './App';
 import site from './content/site';
 import { parse } from './lib/router';
-import { findPost } from './lib/posts';
+import { findPost, allPosts } from './lib/posts';
 import { nextMode } from './components/Layout';
 import { resume, lock } from './lib/github';
 
@@ -82,6 +82,21 @@ test('an unknown address gets the 404 page', () => {
 test('a post about a project ends with a link to its code', () => {
   at('#writing/ci-workflow-for-a-flask-service');
   expect(screen.getByRole('link', { name: /Source on GitHub/ }).getAttribute('href')).toBe('https://github.com/Codexgrey/ci-cd-final-project');
+});
+
+test('a post about several repositories links to each by name', () => {
+  at('#writing/letting-snyk-pick-the-base-image');
+  expect(screen.getByRole('link', { name: /^graphy_server on GitHub/ }).getAttribute('href')).toBe('https://github.com/Codexgrey/graphy_server');
+  expect(screen.getByRole('link', { name: /^fgxgm-SecurityCheckSample on GitHub/ }).getAttribute('href')).toBe('https://github.com/Codexgrey/fgxgm-SecurityCheckSample');
+  expect(screen.queryByRole('link', { name: /Source on GitHub/ })).toBeNull();
+});
+
+test('every post ends with a link to its code', () => {
+  for (const p of allPosts()) {
+    at('#writing/' + p.slug);
+    expect(document.querySelectorAll('.links a[href^="https://github.com/Codexgrey/"]').length).toBeGreaterThan(0);
+    cleanup();
+  }
 });
 
 test('the owner picks a project from their newest repositories, or types one', async () => {

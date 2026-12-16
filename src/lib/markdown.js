@@ -1,7 +1,8 @@
 /* A small Markdown renderer for the posts. Everything is escaped first, so a post can
    never inject HTML or script. Supported: ## and ### headings, paragraphs, **bold**,
    *italic*, `code`, fenced ``` blocks (with a Copy button), - and 1. lists, > quotes,
-   [links](https://…), ==highlight==, and a picture on its own line:
+   [links](https://…) to other sites or [links](#writing/a-post) to pages here, and a picture
+   on its own line:
      ![What it shows](posts/my-post/1.webp =1600x900 "Optional caption") */
 
 export function esc(s) {
@@ -22,11 +23,10 @@ export function inline(s) {
   let out = esc(s.replace(/\uE000/g, '')).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\uE000' + (codes.length - 1) + '\uE000'; });
   out = out
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
-      const ok = /^(https?:|#[a-z0-9-]+$|mailto:)/i.test(u);
+      const ok = /^(https?:|#[a-z0-9][a-z0-9/-]*$|mailto:)/i.test(u);
       const ext = /^https?:/i.test(u);
       return '<a href="' + (ok ? u : '#home') + '"' + (ext ? ' rel="noopener"' : '') + '>' + t + '</a>';
     })
-    .replace(/==([^=]+)==/g, '<mark>$1</mark>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
     .replace(/(\w)&#39;(\w)/g, '$1’$2')

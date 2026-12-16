@@ -13,6 +13,15 @@ describe('md', () => {
     expect(inline('[up](#h-the-image)')).toBe('<a href="#h-the-image">up</a>');
   });
 
+  test('a link to another post on this site keeps its address', () => {
+    expect(inline('[that post](#writing/user-stories-as-an-issue-template)')).toBe('<a href="#writing/user-stories-as-an-issue-template">that post</a>');
+    expect(inline('[x](#writing/a"onclick="alert(1))')).toMatch(/^<a href="#home">/);
+  });
+
+  test('== is plain text, so nothing in a post is underlined unless it is a link', () => {
+    expect(inline('a ==b== c')).toBe('a ==b== c');
+  });
+
   test('code spans are left exactly as typed', () => {
     expect(inline('run `**not bold** & <tag>`')).toBe('run <code>**not bold** &amp; &lt;tag&gt;</code>');
   });
@@ -143,7 +152,7 @@ describe('md cannot be used for XSS', () => {
       for (const { name, value } of el.attributes) {
         expect(name).not.toMatch(/^on/i);
         expect(['href', 'src', 'alt', 'id', 'class', 'rel', 'width', 'height', 'loading', 'decoding', 'type', 'tabindex', 'data-copy']).toContain(name);
-        if (name === 'href') expect(value).toMatch(/^(https?:|mailto:|#[a-z0-9-]+$)/i);
+        if (name === 'href') expect(value).toMatch(/^(https?:|mailto:|#[a-z0-9][a-z0-9/-]*$)/i);
         if (name === 'src') expect(value).toMatch(/^(\/P\/posts\/|https:\/\/)/);
       }
     }
