@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 824" width="760" height="824" font-family="'Atkinson Hyperlegible Mono',ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+  <rect width="760" height="824" fill="#0f1a14"/>
+  <text x="48" y="70" fill="#e9f0ec" font-size="30" font-weight="700">tekton/pipeline.yaml</text>
+  <g stroke="#4d6356" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- init to clone -->
+    <path d="M380 200v32"/><path d="M369 222l11 14 11-14"/>
+    <!-- clone to lint and tests -->
+    <path d="M380 336v20M210 356H550M210 356v20M550 356v20"/><path d="M199 366l11 14 11-14M539 366l11 14 11-14"/>
+    <!-- lint and tests to build -->
+    <path d="M210 496v20M550 496v20M210 516H550M380 516v20"/><path d="M369 526l11 14 11-14"/>
+    <!-- build to deploy -->
+    <path d="M380 640v32"/><path d="M369 662l11 14 11-14"/>
+  </g>
+  <g fill="#18281f" stroke="#2f4237" stroke-width="2">
+    <rect x="48" y="104" width="664" height="96" rx="12"/>
+    <rect x="48" y="240" width="664" height="96" rx="12"/>
+    <rect x="48" y="384" width="324" height="112" rx="12"/>
+    <rect x="388" y="384" width="324" height="112" rx="12"/>
+    <rect x="48" y="544" width="664" height="96" rx="12"/>
+    <rect x="48" y="680" width="664" height="96" rx="12"/>
+  </g>
+  <g font-size="30" font-weight="700" fill="#e9f0ec">
+    <text x="80" y="146">init</text>
+    <text x="80" y="282">clone</text>
+    <text x="80" y="430">lint</text>
+    <text x="420" y="430">tests</text>
+    <text x="80" y="586">build</text>
+    <text x="80" y="722">deploy</text>
+  </g>
+  <g font-size="26" fill="#a3b3aa">
+    <text x="80" y="182">cleanup: empty the workspace</text>
+    <text x="80" y="318">git-clone: check out the branch</text>
+    <text x="80" y="468">flake8</text>
+    <text x="420" y="468">nose, on SQLite</text>
+    <text x="80" y="622">buildah: build and push</text>
+    <text x="80" y="758">oc apply -f deploy/</text>
+  </g>
+  <g fill="#59b256">
+    <circle cx="680" cy="152" r="9"/>
+    <circle cx="680" cy="288" r="9"/>
+    <circle cx="340" cy="440" r="9"/>
+    <circle cx="680" cy="440" r="9"/>
+    <circle cx="680" cy="592" r="9"/>
+    <circle cx="680" cy="728" r="9"/>
+  </g>
+</svg>
