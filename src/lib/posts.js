@@ -32,6 +32,16 @@ export function allPosts() {
     .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
+/* Splits a list of posts, newest first, into [year, posts] pairs, newest year first. */
+export function byYear(posts) {
+  const years = [];
+  for (const p of posts) {
+    const y = String(p.date).slice(0, 4), last = years[years.length - 1];
+    if (last && last[0] === y) last[1].push(p); else years.push([y, [p]]);
+  }
+  return years;
+}
+
 export const findPost = (slug) => allPosts().find((p) => p.slug === slug);
 export const postsFor = (project) => allPosts().filter((p) => p.project === project);
 export const slugTaken = (slug) => builtSlugs.has(slug) || pending().some((p) => p.slug === slug);

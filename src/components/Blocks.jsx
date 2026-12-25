@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import site from '../content/site';
 import { href } from '../lib/router';
 import { md, linkParts } from '../lib/markdown';
-import { fmtDate } from '../lib/util';
+import { fmtDate, fmtDay } from '../lib/util';
 import { Stage } from './Icons';
 import { Ext } from './Layout';
 
@@ -43,11 +43,12 @@ export const ProjectItem = ({ p }) => (
   </article>
 );
 
-export const PostList = ({ posts }) => (
+/* `noYear` drops the year from each date, for a list under a year heading. */
+export const PostList = ({ posts, noYear = false }) => (
   <ol className="posts">
     {posts.map((p) => (
       <li key={p.slug}>
-        <time dateTime={p.date}>{fmtDate(p.date)}</time>
+        <time dateTime={p.date}>{noYear ? fmtDay(p.date) : fmtDate(p.date)}</time>
         <div>
           <h3><a href={href.post(p.slug)}>{p.title}</a></h3>
           {p.summary && <p className="muted">{p.summary}</p>}

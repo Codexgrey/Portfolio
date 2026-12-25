@@ -62,6 +62,19 @@ test('visitors do not see the write button; the owner does', () => {
   }
 });
 
+test('the writing page lists every post under a heading for its year', () => {
+  at('#writing');
+  const years = [...new Set(allPosts().map((p) => p.date.slice(0, 4)))];
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(years);
+  for (const y of years) {
+    const section = screen.getByRole('region', { name: y });
+    const titles = [...section.querySelectorAll('h3')].map((h) => h.textContent);
+    expect(titles).toEqual(allPosts().filter((p) => p.date.startsWith(y)).map((p) => p.title));
+    /* Under its year heading, a date leaves the year out. */
+    for (const t of section.querySelectorAll('time')) expect(t.textContent).not.toMatch(/\d{4}/);
+  }
+});
+
 test('the write page asks a visitor for a token and shows no editor', () => {
   at('#write');
   expect(screen.getByLabelText('GitHub token')).toBeTruthy();
