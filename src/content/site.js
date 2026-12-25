@@ -85,6 +85,32 @@ const site = {
   ],
   "projects": [
     {
+      "slug": "devops-capstone",
+      "kind": "ops",
+      "year": 2026,
+      "title": "DevOps capstone: an accounts service on OpenShift",
+      "summary": "A Flask accounts API built test-first over three sprints, with GitHub Actions CI, security headers, Docker, Kubernetes and a Tekton pipeline that deploys to OpenShift.",
+      "role": "Solo. Capstone project, course 15 of IBM's DevOps and Software Engineering specialization.",
+      "stack": [
+        "Python",
+        "Flask",
+        "PostgreSQL",
+        "nose",
+        "flake8",
+        "GitHub Actions",
+        "Flask-Talisman",
+        "Flask-Cors",
+        "Docker",
+        "Kubernetes",
+        "OpenShift",
+        "Tekton"
+      ],
+      "repo": "https://github.com/Codexgrey/devops-capstone-project",
+      "problem": "A half-finished customer accounts service had to be finished the way a small team would: planned as user stories, built test-first, checked on every pull request, secured, packaged and delivered to Kubernetes without deploying by hand.",
+      "work": "Ten user stories over three sprints, each with its own branch and pull request. Sprint 1 added the read, update, delete and list routes, each with its tests, for 23 tests on PostgreSQL. Sprint 2 added a GitHub Actions workflow that runs flake8 and nose against a postgres:alpine service container, then Flask-Talisman security headers and a Flask-Cors policy, each with its own test. Sprint 3 packaged the service in a python:3.9-slim image that runs gunicorn as a non-root user, deployed it to OpenShift as three replicas that read the database credentials from a Kubernetes secret, and added a Tekton pipeline: clone, lint and test side by side, build with buildah, then deploy with oc apply.",
+      "outcome": "One pipeline run lints the code, passes all 25 tests, builds the image and rolls the service out to OpenShift as three pods."
+    },
+    {
       "slug": "ci-cd-pipeline",
       "kind": "ops",
       "year": 2026,

@@ -3,6 +3,7 @@ import site from '../content/site';
 import { href } from '../lib/router';
 import { allPosts, postsFor, markGone, byYear } from '../lib/posts';
 import { postProject, repoName } from '../lib/projects';
+import { featured, FEATURED_MAX, GROUPS, projectsOf } from '../lib/work';
 import { fmtDate, readMins } from '../lib/util';
 import { useClock, tzNote } from '../lib/time';
 import { peekFlash, clearFlash, setFlash } from '../lib/flash';
@@ -13,7 +14,6 @@ import { ContactForm } from '../components/Forms';
 import { Stage } from '../components/Icons';
 
 const project = (slug) => site.projects.find((p) => p.slug === slug);
-const FEATURED = ['ci-cd-pipeline', 'product-catalog-tdd', 'cloud-automation', 'rag-system', 'threadnought', 'slide-generator'];
 const PUBLIC = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function useFlash() {
@@ -42,8 +42,8 @@ export function Home() {
         </dl>
       </div></section>
       <section className="band" aria-labelledby="work-h"><div className="in">
-        <div className="work-head"><h2 id="work-h">Selected work</h2><a className="go" href={href.work}>All {site.projects.length} projects</a></div>
-        <div className="list">{FEATURED.map(project).filter(Boolean).map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
+        <div className="work-head"><h2 id="work-h">Selected work</h2>{site.projects.length > FEATURED_MAX && <a className="go" href={href.work}>All {site.projects.length} projects</a>}</div>
+        <div className="list">{featured().map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
       </div></section>
       <section className="band surface" aria-labelledby="writing-h"><div className="in">
         <div className="work-head"><h2 id="writing-h">Writing</h2><a className="go" href={href.writing}>All {posts.length} posts</a></div>
@@ -55,26 +55,46 @@ export function Home() {
 }
 
 export function Work() {
-  const of = (kind) => site.projects.filter((p) => p.kind === kind);
   return (
     <>
       <section className="pagehead"><div className="in">
         <h1 className="page">Work</h1>
         <p className="lede">Pipelines and automation first, then the applications they ship.</p>
       </div></section>
-      <section className="band surface" aria-labelledby="ops-h"><div className="in">
-        <h2 id="ops-h">Operations and automation</h2>
-        <div className="list">{of('ops').map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
-      </div></section>
-      <section className="band" aria-labelledby="dev-h"><div className="in">
-        <h2 id="dev-h">Applications</h2>
-        <div className="list">{of('dev').map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
-      </div></section>
+      {GROUPS.map((g, i) => {
+        const list = projectsOf(g.kind);
+        return (
+          <section key={g.kind} className={i % 2 ? 'band' : 'band surface'} aria-labelledby={g.kind + '-h'}><div className="in">
+            <div className="work-head">
+              <h2 id={g.kind + '-h'}>{g.title}</h2>
+              {list.length > g.max && <a className="go" href={href.group(g.slug)}>All {list.length} projects</a>}
+            </div>
+            <div className="list">{list.slice(0, g.max).map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
+          </div></section>
+        );
+      })}
       <section className="band surface" aria-labelledby="early-h"><div className="in">
         <h2 id="early-h">Earlier</h2>
         <div className="list">{site.earlier.map((x) => (
           <article key={x.href}><h3><Ext href={x.href}>{x.title}</Ext></h3><p className="meta">{x.year}. {x.note}</p></article>
         ))}</div>
+      </div></section>
+    </>
+  );
+}
+
+/* Every project in one group of the Work page, for the group's "All N projects" link. */
+export function Group({ p: g }) {
+  const list = projectsOf(g.kind);
+  return (
+    <>
+      <section className="pagehead"><div className="in">
+        <Crumbs dir="work" current={g.slug} />
+        <h1 className="page">{g.title}</h1>
+        <p className="lede">All {list.length} projects.</p>
+      </div></section>
+      <section className="band surface"><div className="in">
+        <div className="list">{list.map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
       </div></section>
     </>
   );

@@ -3,10 +3,10 @@ import site from './content/site';
 import { ANCHORS, parse, section, useHash } from './lib/router';
 import { findPost } from './lib/posts';
 import { Header, Footer } from './components/Layout';
-import { Home, Work, Project, Writing, Post, About, NotFound } from './pages/Pages';
+import { Home, Work, Group, Project, Writing, Post, About, NotFound } from './pages/Pages';
 import Write from './pages/Write';
 
-const PAGES = { home: Home, work: Work, project: Project, writing: Writing, post: Post, about: About, write: Write, notFound: NotFound };
+const PAGES = { home: Home, work: Work, group: Group, project: Project, writing: Writing, post: Post, about: About, write: Write, notFound: NotFound };
 const TITLES = { work: 'Work', writing: 'Writing', about: 'About', write: 'Write a post', notFound: 'Not found' };
 
 export default function App() {
