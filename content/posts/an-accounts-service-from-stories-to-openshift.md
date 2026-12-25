@@ -1,7 +1,7 @@
 ---
 title: "My DevOps capstone, from user stories to OpenShift"
 date: 2026-12-23
-project: "DevOps capstone project"
+project: devops-capstone
 repo: https://github.com/Codexgrey/devops-capstone-project
 summary: "Ten user stories in three sprints: an accounts API built test first in one evening, CI that went red before it went green, security headers, Docker, Kubernetes, and a Tekton pipeline that deploys to OpenShift. I enjoyed every bit of it."
 ---

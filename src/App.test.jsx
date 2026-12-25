@@ -5,6 +5,7 @@ import { parse } from './lib/router';
 import { findPost, allPosts } from './lib/posts';
 import { nextMode } from './components/Layout';
 import { resume, lock } from './lib/github';
+import { FEATURED_MAX, GROUPS, projectsOf } from './lib/work';
 
 function at(hash) {
   window.location.hash = hash;
@@ -138,6 +139,59 @@ test('the owner picks a project from their newest repositories, or types one', a
 test('other pages put their own name before Codexgrey in the tab', () => {
   at('#work');
   expect(document.title).toBe('Work | Codexgrey');
+});
+
+/* The project titles listed under a heading. */
+const titlesUnder = (headingId) => [...document.getElementById(headingId).closest('section').querySelectorAll('h3')].map((h) => h.textContent);
+const title = (slug) => site.projects.find((p) => p.slug === slug).title;
+
+test('Selected work leads with the capstone, shows at most its maximum, and links to the rest', () => {
+  at('');
+  const shown = titlesUnder('work-h');
+  expect(shown[0]).toBe(title('devops-capstone'));
+  expect(shown).not.toContain(title('cloud-automation'));
+  expect(shown.length).toBeLessThanOrEqual(FEATURED_MAX);
+  const all = screen.queryByRole('link', { name: `All ${site.projects.length} projects` });
+  if (site.projects.length > FEATURED_MAX) expect(all.getAttribute('href')).toBe('#work');
+  else expect(all).toBeNull();
+});
+
+test('each Work group shows up to its maximum, with a link to all of them only when it has more', () => {
+  at('#work');
+  for (const g of GROUPS) {
+    const list = projectsOf(g.kind);
+    expect(titlesUnder(g.kind + '-h'), g.title).toEqual(list.slice(0, g.max).map((p) => p.title));
+    const link = document.getElementById(g.kind + '-h').closest('section').querySelector('a.go');
+    if (list.length > g.max) {
+      expect(link.textContent).toBe(`All ${list.length} projects`);
+      expect(link.getAttribute('href')).toBe('#work/' + g.slug);
+    } else expect(link, g.title).toBeNull();
+  }
+});
+
+test('Operations and automation leads with the capstone and moves the AWS and Azure scripts behind its link', () => {
+  at('#work');
+  const shown = titlesUnder('ops-h');
+  expect(shown[0]).toBe(title('devops-capstone'));
+  expect(shown).not.toContain(title('cloud-automation'));
+});
+
+test('a group page lists every project in the group', () => {
+  for (const g of GROUPS) {
+    at('#work/' + g.slug);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(g.title);
+    expect(document.title).toBe(`${g.title} | Codexgrey`);
+    expect([...document.querySelectorAll('main h3')].map((h) => h.textContent)).toEqual(projectsOf(g.kind).map((p) => p.title));
+    cleanup();
+  }
+});
+
+test('the capstone post links to the capstone project, and the project lists the post', () => {
+  at('#writing/an-accounts-service-from-stories-to-openshift');
+  expect(screen.getByRole('link', { name: title('devops-capstone') }).getAttribute('href')).toBe('#work/devops-capstone');
+  cleanup();
+  at('#work/devops-capstone');
+  expect(screen.getByRole('link', { name: 'My DevOps capstone, from user stories to OpenShift' })).toBeTruthy();
 });
 
 describe('the theme button', () => {
