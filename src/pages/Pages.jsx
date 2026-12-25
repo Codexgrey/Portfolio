@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import site from '../content/site';
 import { href } from '../lib/router';
-import { allPosts, postsFor, markGone } from '../lib/posts';
+import { allPosts, postsFor, markGone, byYear } from '../lib/posts';
 import { postProject, repoName } from '../lib/projects';
 import { fmtDate, readMins } from '../lib/util';
 import { useClock, tzNote } from '../lib/time';
@@ -119,7 +119,12 @@ export function Writing() {
       </div></section>
       <section className="band"><div className="in">
         {flash}
-        <PostList posts={allPosts()} />
+        {byYear(allPosts()).map(([year, list]) => (
+          <section key={year} className="year" aria-labelledby={'y-' + year}>
+            <h2 id={'y-' + year}>{year}</h2>
+            <PostList posts={list} noYear />
+          </section>
+        ))}
         {isOwner() && <p className="owner"><a className="btn" href={href.write}>Write a post</a></p>}
       </div></section>
     </>

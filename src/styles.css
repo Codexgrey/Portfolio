@@ -131,6 +131,8 @@ dl.kv .tz{color:var(--muted)}
 .posts h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent-text);text-decoration-thickness:3px}
 .posts p{margin:0}
 @media (max-width:640px){.posts li{grid-template-columns:minmax(0,1fr)}}
+.year h2{font-size:clamp(1.375rem,1.15rem + 1vw,1.875rem);margin:0 0 32px;padding-bottom:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.year + .year{margin-top:64px}
 
 /* contact band */
 .cta h2{font-size:clamp(2rem,1.3rem + 3.4vw,4rem);max-width:18ch}

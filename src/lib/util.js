@@ -18,4 +18,6 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 export const pad = (n) => (n < 10 ? '0' : '') + n;
 export function today() { const t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
 export function fmtDate(s) { const [y, m, d] = String(s).split('-').map(Number); return d + ' ' + MON[(m || 1) - 1] + ' ' + y; }
+/* The same without the year, for lists that already sit under a year heading. */
+export function fmtDay(s) { const [, m, d] = String(s).split('-').map(Number); return d + ' ' + MON[(m || 1) - 1]; }
 export function readMins(p) { return Math.max(1, Math.round(words(p.body) / 220)); }
