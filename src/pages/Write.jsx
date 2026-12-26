@@ -13,7 +13,7 @@ import { Field, describe, useChecks } from '../components/Forms';
 const KEY_DRAFT = 'pf-draft';
 const EMPTY = { title: '', project: '', projectName: '', date: '', summary: '', body: '' };
 
-/* A draft saved before the project list showed repositories holds a Work project's slug;
+/* A draft saved before the project list showed repositories holds a listed project's slug;
    it comes back as that project's name, typed in. */
 function loadDraft() {
   const d = { ...EMPTY, date: today(), ...(store.get(KEY_DRAFT) || {}) };
@@ -191,7 +191,7 @@ function Editor({ onLock }) {
   const savedName = v.project.startsWith('repo:') ? v.project.slice(5) : '';
   const saved = savedName && !repos.list.some((r) => r.name === savedName) ? savedName : '';
   const chosen = repos.list.find((r) => 'repo:' + r.name === v.project);
-  const projectHint = chosen ? (fromRepo(chosen).project !== chosen.name ? 'It’s on your Work page, so the post links there and to its code.'
+  const projectHint = chosen ? (fromRepo(chosen).project !== chosen.name ? 'It’s on your Projects page, so the post links there and to its code.'
       : chosen.private ? 'Private, so the post names it without a link.' : 'Public, so the post ends with a link to it.')
     : v.project === 'other' ? 'Type its name below.'
     : repos.state === 'loading' ? 'Loading your newest repositories…'

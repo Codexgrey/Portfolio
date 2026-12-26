@@ -1,5 +1,5 @@
-/* What a post is about. A post names a project from the Work page by its slug, or any other
-   project by name. A public repository gets a link at the end of the post: a Work project's
+/* What a post is about. A post names a project from the Projects page by its slug, or any other
+   project by name. A public repository gets a link at the end of the post: a listed project's
    comes from src/content/site.js, any other one from the post's own repo field. */
 import site from '../content/site';
 import { findRepo } from './github';
@@ -11,9 +11,9 @@ export const workProject = (slug) => site.projects.find((p) => p.slug === slug);
 const same = (a, b) => String(a || '').toLowerCase().replace(/(\.git|\/)+$/, '') === String(b || '').toLowerCase().replace(/(\.git|\/)+$/, '');
 const linkable = (url) => (REPO_URL.test(url || '') ? url : '');
 
-/* The end of a post: the project's name, its Work page if it has one, and its code if public.
+/* The end of a post: the project's name, its project page if it has one, and its code if public.
    repos holds every repository to link to: the post's own first (it may name several), then a
-   Work project's, each once. */
+   listed project's, each once. */
 export function postProject(p) {
   if (!p || !p.project) return null;
   const w = workProject(p.project);
@@ -27,7 +27,7 @@ export function postProject(p) {
 /* A repository link's name, for a post that links to several. */
 export const repoName = (url) => String(url).replace(/\/+$/, '').split('/').pop();
 
-/* A repository as a post saves it. One that is also on the Work page is saved by its slug,
+/* A repository as a post saves it. One that is also on the Projects page is saved by its slug,
    so the post is listed on that project's page as well. A private one is named, not linked. */
 export function fromRepo(r) {
   const w = site.projects.find((p) => same(p.repo, r.url));
@@ -35,7 +35,7 @@ export function fromRepo(r) {
   return { project: r.name, repo: r.private ? '' : linkable(r.url) };
 }
 
-/* A typed name that matches a Work project (by title or slug) or a listed repository. */
+/* A typed name that matches a project on the Projects page (by title or slug) or a listed repository. */
 export function matchName(name, repos) {
   const k = name.trim().toLowerCase();
   const w = site.projects.find((p) => p.slug === k || p.title.toLowerCase() === k);

@@ -28,7 +28,7 @@ describe('postFiles', () => {
   });
 });
 
-describe('postFiles with a project that is not on the Work page', () => {
+describe('postFiles with a project that is not on the Projects page', () => {
   test('quotes the name, adds the repository link, and reads back the same', () => {
     const post = { slug: 'b', title: 'T', date: '2026-12-15', project: 'capstone_RAG: part 2', repo: 'https://github.com/Codexgrey/capstone_RAG', summary: '', body: 'Some words here for the body.' };
     const { add } = postFiles(post, {});

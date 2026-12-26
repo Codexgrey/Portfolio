@@ -137,40 +137,40 @@ test('the owner picks a project from their newest repositories, or types one', a
 });
 
 test('other pages put their own name before Codexgrey in the tab', () => {
-  at('#work');
-  expect(document.title).toBe('Work | Codexgrey');
+  at('#projects');
+  expect(document.title).toBe('Projects | Codexgrey');
 });
 
 /* The project titles listed under a heading. */
 const titlesUnder = (headingId) => [...document.getElementById(headingId).closest('section').querySelectorAll('h3')].map((h) => h.textContent);
 const title = (slug) => site.projects.find((p) => p.slug === slug).title;
 
-test('Selected work leads with the capstone, shows at most its maximum, and links to the rest', () => {
+test('Selected projects leads with the capstone, shows at most its maximum, and links to the rest', () => {
   at('');
   const shown = titlesUnder('work-h');
   expect(shown[0]).toBe(title('devops-capstone'));
   expect(shown).not.toContain(title('cloud-automation'));
   expect(shown.length).toBeLessThanOrEqual(FEATURED_MAX);
   const all = screen.queryByRole('link', { name: `All ${site.projects.length} projects` });
-  if (site.projects.length > FEATURED_MAX) expect(all.getAttribute('href')).toBe('#work');
+  if (site.projects.length > FEATURED_MAX) expect(all.getAttribute('href')).toBe('#projects');
   else expect(all).toBeNull();
 });
 
-test('each Work group shows up to its maximum, with a link to all of them only when it has more', () => {
-  at('#work');
+test('each Projects group shows up to its maximum, with a link to all of them only when it has more', () => {
+  at('#projects');
   for (const g of GROUPS) {
     const list = projectsOf(g.kind);
     expect(titlesUnder(g.kind + '-h'), g.title).toEqual(list.slice(0, g.max).map((p) => p.title));
     const link = document.getElementById(g.kind + '-h').closest('section').querySelector('a.go');
     if (list.length > g.max) {
       expect(link.textContent).toBe(`All ${list.length} projects`);
-      expect(link.getAttribute('href')).toBe('#work/' + g.slug);
+      expect(link.getAttribute('href')).toBe('#projects/' + g.slug);
     } else expect(link, g.title).toBeNull();
   }
 });
 
 test('Operations and automation leads with the capstone and moves the AWS and Azure scripts behind its link', () => {
-  at('#work');
+  at('#projects');
   const shown = titlesUnder('ops-h');
   expect(shown[0]).toBe(title('devops-capstone'));
   expect(shown).not.toContain(title('cloud-automation'));
@@ -178,7 +178,7 @@ test('Operations and automation leads with the capstone and moves the AWS and Az
 
 test('a group page lists every project in the group', () => {
   for (const g of GROUPS) {
-    at('#work/' + g.slug);
+    at('#projects/' + g.slug);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(g.title);
     expect(document.title).toBe(`${g.title} | Codexgrey`);
     expect([...document.querySelectorAll('main h3')].map((h) => h.textContent)).toEqual(projectsOf(g.kind).map((p) => p.title));
@@ -188,10 +188,45 @@ test('a group page lists every project in the group', () => {
 
 test('the capstone post links to the capstone project, and the project lists the post', () => {
   at('#writing/an-accounts-service-from-stories-to-openshift');
-  expect(screen.getByRole('link', { name: title('devops-capstone') }).getAttribute('href')).toBe('#work/devops-capstone');
+  expect(screen.getByRole('link', { name: title('devops-capstone') }).getAttribute('href')).toBe('#projects/devops-capstone');
   cleanup();
-  at('#work/devops-capstone');
+  at('#projects/devops-capstone');
   expect(screen.getByRole('link', { name: 'My DevOps capstone, from user stories to OpenShift' })).toBeTruthy();
+});
+
+test('the navigation and footer say Projects, and the page they open is Projects', () => {
+  at('');
+  const nav = screen.getByRole('navigation', { name: 'Main' });
+  expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['Projects', 'Writing', 'About']);
+  expect(nav.querySelector('a').getAttribute('href')).toBe('#projects');
+  expect(screen.getByRole('link', { name: 'projects/' }).getAttribute('href')).toBe('#projects');
+  expect(screen.getByRole('heading', { name: 'Selected projects' })).toBeTruthy();
+  cleanup();
+  at('#projects');
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Projects');
+});
+
+test('a project page shows its path under projects in the breadcrumbs', () => {
+  at('#projects/devops-capstone');
+  const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(crumbs.textContent).toContain('projects/devops-capstone');
+  expect(crumbs.querySelector('a[aria-label="Projects"]').getAttribute('href')).toBe('#projects');
+});
+
+test.each([
+  ['#work', 'Projects'],
+  ['#work/devops-capstone', title('devops-capstone')],
+  ['#work/operations', 'Operations and automation'],
+])('the older address %s still opens its page', (hash, heading) => {
+  at(hash);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(heading);
+});
+
+test('the Now section says what is being built, linked to the live project', () => {
+  at('');
+  const building = [...document.querySelectorAll('dt')].find((d) => d.textContent === 'Building').nextElementSibling;
+  expect(building.textContent).toContain('Threadnought');
+  expect(building.querySelector('a').getAttribute('href')).toBe(site.projects.find((p) => p.slug === 'threadnought').live);
 });
 
 describe('the theme button', () => {
@@ -246,7 +281,7 @@ describe('the theme button', () => {
     const view = at('');
     fireEvent.click(button());
     view.unmount();
-    at('#work');
+    at('#projects');
     expect(attr()).toBe('dark');
     expect(button().getAttribute('aria-label')).toBe('Theme: dark. Switch back to following your device');
   });

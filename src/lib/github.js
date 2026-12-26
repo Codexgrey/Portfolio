@@ -180,7 +180,7 @@ export function postFiles(post, pictures) {
     return `](${site} =${pic.w}x${pic.h}`;
   });
   const head = ['---', `title: ${JSON.stringify(post.title)}`, `date: ${post.date}`];
-  /* A project slug from the Work page stays bare; any other name is quoted, so colons and quotes are safe. */
+  /* A project slug from the Projects page stays bare; any other name is quoted, so colons and quotes are safe. */
   if (post.project) head.push(`project: ${/^[a-z0-9-]+$/.test(post.project) ? post.project : JSON.stringify(post.project)}`);
   if (post.repo) head.push(`repo: ${post.repo}`);
   if (post.summary) head.push(`summary: ${JSON.stringify(post.summary)}`);
