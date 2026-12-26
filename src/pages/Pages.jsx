@@ -42,7 +42,7 @@ export function Home() {
         </dl>
       </div></section>
       <section className="band" aria-labelledby="work-h"><div className="in">
-        <div className="work-head"><h2 id="work-h">Selected work</h2>{site.projects.length > FEATURED_MAX && <a className="go" href={href.work}>All {site.projects.length} projects</a>}</div>
+        <div className="work-head"><h2 id="work-h">Selected projects</h2>{site.projects.length > FEATURED_MAX && <a className="go" href={href.projects}>All {site.projects.length} projects</a>}</div>
         <div className="list">{featured().map((p) => <ProjectItem key={p.slug} p={p} />)}</div>
       </div></section>
       <section className="band surface" aria-labelledby="writing-h"><div className="in">
@@ -54,11 +54,11 @@ export function Home() {
   );
 }
 
-export function Work() {
+export function Projects() {
   return (
     <>
       <section className="pagehead"><div className="in">
-        <h1 className="page">Work</h1>
+        <h1 className="page">Projects</h1>
         <p className="lede">Pipelines and automation first, then the applications they ship.</p>
       </div></section>
       {GROUPS.map((g, i) => {
@@ -83,13 +83,13 @@ export function Work() {
   );
 }
 
-/* Every project in one group of the Work page, for the group's "All N projects" link. */
+/* Every project in one group of the Projects page, for the group's "All N projects" link. */
 export function Group({ p: g }) {
   const list = projectsOf(g.kind);
   return (
     <>
       <section className="pagehead"><div className="in">
-        <Crumbs dir="work" current={g.slug} />
+        <Crumbs dir="projects" current={g.slug} />
         <h1 className="page">{g.title}</h1>
         <p className="lede">All {list.length} projects.</p>
       </div></section>
@@ -105,7 +105,7 @@ export function Project({ p }) {
   return (
     <>
       <section className="pagehead"><div className="in">
-        <Crumbs dir="work" current={p.slug} />
+        <Crumbs dir="projects" current={p.slug} />
         <h1 className="page headline">{p.title}</h1>
         <p className="lede">{p.summary}</p>
         <p className="links"><Ext href={p.repo}>Source on GitHub</Ext>{p.live && <Ext href={p.live}>Live site</Ext>}</p>
@@ -262,7 +262,7 @@ export function NotFound({ hash }) {
         ))}</ol>
         <p className="cmd"><span className="p">$ </span>serve {where}<br />404: no route matches {where}</p>
       </div>
-      <div className="actions" style={{ marginTop: 40 }}><a className="btn primary" href={href.home}>Go to the home page</a><a className="btn" href={href.work}>See the work</a></div>
+      <div className="actions" style={{ marginTop: 40 }}><a className="btn primary" href={href.home}>Go to the home page</a><a className="btn" href={href.projects}>See the projects</a></div>
     </div></section>
   );
 }

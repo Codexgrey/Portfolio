@@ -66,7 +66,7 @@ function ThemeToggle() {
 
 export function Header({ current }) {
   const now = useClock();
-  const nav = [['work', 'Work'], ['writing', 'Writing'], ['about', 'About']];
+  const nav = [['projects', 'Projects'], ['writing', 'Writing'], ['about', 'About']];
   return (
     <header className="site">
       <div className="in">
@@ -90,7 +90,7 @@ export function Footer() {
         <nav className="tree" aria-label="Site map">
           <a className="path" href={href.home} aria-label="Codexgrey, home"><HomePath /></a>
           <ul>
-            <li><a href={href.work}>work/</a></li>
+            <li><a href={href.projects}>projects/</a></li>
             <li><a href={href.writing}>writing/</a></li>
             <li><a href={href.about}>about/</a></li>
             <li><Ext href={site.links.github}>github</Ext></li>
@@ -107,9 +107,9 @@ export function Footer() {
   );
 }
 
-/* Breadcrumbs as a path from the same home button: ⌂/Codexgrey/work/ci-cd-pipeline */
+/* Breadcrumbs as a path from the same home button: ⌂/Codexgrey/projects/ci-cd-pipeline */
 export function Crumbs({ dir, current }) {
-  const label = dir === 'writing' ? 'Writing' : 'Work';
+  const label = dir === 'writing' ? 'Writing' : 'Projects';
   return (
     <nav className="crumbs" aria-label="Breadcrumb">
       <a href={href.home} aria-label="Codexgrey, home"><HomePath /></a>

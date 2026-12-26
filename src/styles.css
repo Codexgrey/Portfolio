@@ -109,7 +109,7 @@ dl.kv .time{font:700 var(--base)/1 var(--mono);font-variant-numeric:tabular-nums
 dl.kv .tz{color:var(--muted)}
 @media (max-width:640px){dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dt{padding-bottom:4px}dl.kv dd{border-top:0;padding-top:0}}
 
-/* work index: same size titles, three per row */
+/* projects index: same size titles, three per row */
 .work-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:32px}
 .work-head h2{margin:0}
 .meta{font:400 var(--small)/1.6 var(--mono);color:var(--muted)}

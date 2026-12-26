@@ -94,7 +94,7 @@ describe('linkParts', () => {
       { text: '.' },
     ]);
     expect(linkParts('[Get in touch](#contact)')).toEqual([{ text: 'Get in touch', href: '#contact', ext: false }]);
-    expect(linkParts('See [a project](#work/ci-cd-pipeline)')[1]).toEqual({ text: 'a project', href: '#work/ci-cd-pipeline', ext: false });
+    expect(linkParts('See [a project](#projects/ci-cd-pipeline)')[1]).toEqual({ text: 'a project', href: '#projects/ci-cd-pipeline', ext: false });
   });
 
   test('any other link keeps only its text', () => {

@@ -3,7 +3,7 @@ import { postProject, repoName, fromRepo, resolveProject } from './projects';
 const repo = (name, priv = false) => ({ name, url: `https://github.com/Codexgrey/${name}`, private: priv, created: '' });
 
 describe('postProject', () => {
-  test('a Work project links to its page and its code', () => {
+  test('a listed project links to its page and its code', () => {
     expect(postProject({ project: 'ci-cd-pipeline' })).toEqual({
       name: 'CI/CD pipeline for a Flask service', page: 'ci-cd-pipeline', repos: ['https://github.com/Codexgrey/ci-cd-final-project'],
     });
@@ -15,7 +15,7 @@ describe('postProject', () => {
     expect(postProject({ project: '' })).toBeNull();
   });
 
-  test('a post can link to several repositories: its own first, then the Work project’s, each once', () => {
+  test('a post can link to several repositories: its own first, then the listed project’s, each once', () => {
     const lab = 'https://github.com/Codexgrey/wtecc-CICD_PracticeCode';
     expect(postProject({ project: 'ci-cd-pipeline', repo: lab }).repos).toEqual([lab, 'https://github.com/Codexgrey/ci-cd-final-project']);
     expect(postProject({ project: 'ci-cd-pipeline', repo: 'https://github.com/Codexgrey/CI-CD-final-project' }).repos).toEqual(['https://github.com/Codexgrey/CI-CD-final-project']);
@@ -26,7 +26,7 @@ describe('postProject', () => {
 });
 
 describe('fromRepo', () => {
-  test('a repository that is on the Work page is saved by its slug', () => {
+  test('a repository that is on the Projects page is saved by its slug', () => {
     expect(fromRepo(repo('ci-cd-final-project'))).toEqual({ project: 'ci-cd-pipeline', repo: '' });
   });
   test('a public repository is linked and a private one is only named', () => {
@@ -44,7 +44,7 @@ describe('resolveProject', () => {
     expect(await resolveProject('repo:secret', '', listed, 'tok')).toEqual({ project: 'secret', repo: '' });
   });
 
-  test('a typed name matching a Work project uses its slug', async () => {
+  test('a typed name matching a listed project uses its slug', async () => {
     expect(await resolveProject('other', '  aws and azure automation scripts ', listed, 'tok')).toEqual({ project: 'cloud-automation', repo: '' });
   });
 

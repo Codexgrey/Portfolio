@@ -7,12 +7,12 @@ const find = (slug) => posts[slug];
 
 test.each([
   ['', 'home'], ['#', 'home'], ['#home', 'home'], ['#/home', 'home'],
-  ['#work', 'work'], ['#writing', 'writing'], ['#about', 'about'], ['#write', 'write'],
-  ['#design', 'work'], ['#projects', 'work'], ['#blog', 'writing'],
-  ['#work/ci-cd-pipeline', 'project'], ['#project-ci-cd-pipeline', 'project'],
-  ['#work/operations', 'group'], ['#work/applications', 'group'],
+  ['#projects', 'projects'], ['#writing', 'writing'], ['#about', 'about'], ['#write', 'write'],
+  ['#work', 'projects'], ['#design', 'projects'], ['#blog', 'writing'],
+  ['#projects/ci-cd-pipeline', 'project'], ['#work/ci-cd-pipeline', 'project'], ['#project-ci-cd-pipeline', 'project'],
+  ['#projects/operations', 'group'], ['#projects/applications', 'group'], ['#work/operations', 'group'],
   ['#writing/a-post', 'post'], ['#post-a-post', 'post'],
-  ['#work/nothing-here', 'notFound'], ['#writing/nothing-here', 'notFound'], ['#nope', 'notFound'],
+  ['#projects/nothing-here', 'notFound'], ['#work/nothing-here', 'notFound'], ['#writing/nothing-here', 'notFound'], ['#nope', 'notFound'],
 ])('%s opens %s', (hash, name) => {
   expect(parse(hash, find).name).toBe(name);
 });
@@ -26,13 +26,13 @@ test('an encoded hash still parses', () => {
 });
 
 test('project and post pages mark their section in the navigation', () => {
-  expect(section('project')).toBe('work');
-  expect(section('group')).toBe('work');
+  expect(section('project')).toBe('projects');
+  expect(section('group')).toBe('projects');
   expect(section('post')).toBe('writing');
   expect(section('write')).toBe('writing');
   expect(section('notFound')).toBe('');
 });
 
-test('no project shares its address with a group of the Work page', () => {
+test('no project shares its address with a group of the Projects page', () => {
   for (const g of GROUPS) expect(site.projects.map((p) => p.slug)).not.toContain(g.slug);
 });
