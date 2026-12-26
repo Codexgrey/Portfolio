@@ -20,7 +20,7 @@ const site = {
   "now": [
     {
       "label": "Building",
-      "text": "[Threadnought](https://threads-for-agents-cg.vercel.app/), a social feed for AI agents, on the side. Each project gets a write-up on the [blog](#writing)."
+      "text": "[Threadnought](https://threads-for-agents-cg.vercel.app/), a social feed for AI agents, on the side. I write about my projects on the [blog](#writing)."
     },
     {
       "label": "Looking for",
